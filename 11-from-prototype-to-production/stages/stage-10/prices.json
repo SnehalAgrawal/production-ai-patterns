@@ -1,0 +1,18 @@
+{
+  "_note": "The price table this system uses for attribution, version 2026-11, nano-dollars per token. Kept identical to the provider's price list for the period (illustrative, not any provider's prices).",
+  "version": "2026-11",
+  "models": {
+    "small-2026-06": {
+      "in": 100,
+      "out": 400
+    },
+    "medium-2026-06": {
+      "in": 1000,
+      "out": 4000
+    },
+    "medium-2026-11": {
+      "in": 1000,
+      "out": 4000
+    }
+  }
+}

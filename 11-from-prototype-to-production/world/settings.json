@@ -1,0 +1,35 @@
+{
+  "_note": "The world's configuration: the same for every stage. Latencies are configured, not measured.",
+  "start": "2026-11-02T09:00:00Z",
+  "platform_timeout_s": 60,
+  "provider": {
+    "models": [
+      "small-2026-06",
+      "medium-2026-06",
+      "medium-2026-11"
+    ],
+    "limit": {
+      "calls": 20,
+      "window_s": 60
+    },
+    "latency_s": {
+      "router": 0.4,
+      "agent": 0.6,
+      "explainer": 1.2,
+      "title": 0.5,
+      "tagger": 10.0,
+      "drafter": 2.0
+    },
+    "stream_ttft_s": 0.4,
+    "fault_latency_s": 0.1,
+    "retirements": {
+      "medium-2026-06": "2026-11-20T00:00:00Z"
+    }
+  },
+  "billing": {
+    "latency_s": 0.8
+  },
+  "search": {
+    "latency_s": 0.1
+  }
+}

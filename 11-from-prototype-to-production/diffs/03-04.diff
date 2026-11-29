@@ -1,0 +1,370 @@
+--- /dev/null
++++ stage-04/adr/0004-D1-durable-workflow-engine.md
+@@ -0,0 +1,24 @@
++# ADR-0004-D1: Not yet: a durable workflow engine
++
++Status: deferred
++Stage: 4
++Revisit-check: approval_wait_p95_hours > 8
++Guards: workflow_engine.py
++
++## Context
++
++Approvals are answered within the working day. A row with a status and a resume step holds everything a waiting
++refund needs.
++
++## Decision
++
++No workflow engine. The approval row is the state; resume is an endpoint.
++
++## Consequences
++
++No deterministic-code rules or workflow versioning to learn. A wait that outlives a deploy, or a sequence of
++timers, would have nowhere good to live.
++
++## Revisit when
++
++Approvals routinely wait overnight or for days: the 95th percentile of approval waits passes 8 hours.
+--- /dev/null
++++ stage-04/adr/0004-refunds-through-approval.md
+@@ -0,0 +1,24 @@
++# ADR-0004: Refunds through a person's approval, with a key billing enforces
++
++Status: accepted
++Stage: 4
++
++## Context
++
++The product team wants duplicate charges refunded, not just explained. The system now has a side effect, and a
++refund call that times out doesn't say whether the refund happened: "failed" and "succeeded" are joined by
++"unknown" (Article #44).
++
++## Decision
++
++- The duplicate workflow ends with a pending approval, not an action. At most one open approval per charge.
++- Every refund goes to a person (the automatic limit is $0 here, as in Articles #39 and #40). The reviewer sees the
++  payments, the customer's own words and the exact action, and approves the action by its SHA-256.
++- The decision is saved before anything acts on it. The refund carries the key `refund:<approval id>`, which billing
++  enforces in the refund's own transaction.
++- An unknown outcome is resumed by repeating the same refund with the same key. Nothing asks the model again.
++
++## Consequences
++
++Every approval is a person's time, and a queue where almost everything is approved can turn into a rubber stamp:
++measure it like a component. An approval answered within the working day is a row with a status and a resume step.
+--- stage-03/app.py
++++ stage-04/app.py
+@@ -1,8 +1,10 @@
+-"""Stage 3: questions only the records can answer. Stage 2, with orchestration and read-only tools.
+-
+-POST /chat: the edge, then orchestration decides the path (help center, a fixed workflow for duplicate charges, an
+-agent loop for other billing questions, or a person), then the reply is stored. The release gate runs the
+-evaluation set through the same orchestration.
++"""Stage 4: the assistant may issue refunds. Stage 3, plus approvals.
++
++The duplicate-charge workflow now ends with a pending approval, not an action. A reviewer sees the evidence and the
++exact action, and approves it by its SHA-256. The approval is saved as approved before billing is called, and the
++refund carries the key `refund:<approval id>`, which billing enforces. If billing's answer is lost, the approval is
++marked unknown, and a resume repeats the same refund with the same key: billing replays the first result. Nothing
++here asks the model again.
+ """
+ 
+ import json
+@@ -16,7 +18,7 @@
+ from records import Trace
+ from retrieval import Retrieval
+ from store import Store
+-from tools import Tools
++from tools import RefundRejected, RefundUnknown, Tools, execute_refund
+ 
+ HERE = Path(__file__).resolve().parent
+ EVAL_USER = {"user": "evaluation", "customer": None, "role": "operator"}
+@@ -93,6 +95,21 @@
+             return respond(200, {"kill_switch": self.store.flag("kill_switch")})
+         if (method, path) == ("GET", "/admin/metrics"):
+             return respond(200, metrics.compute(self.store))
++        if (method, path) == ("GET", "/approvals"):
++            status = request["path"].split("status=", 1)[1] if "status=" in request["path"] else "pending"
++            rows = self.store.approvals(status)
++            return respond(200, {"approvals": [{k: r[k] for k in ("id", "charge_id", "amount_cents", "status",
++                                                                  "created_at")} for r in rows]})
++        if method == "GET" and path.startswith("/approvals/"):
++            approval = self.store.approval(path.split("/")[2])
++            if approval is None:
++                return respond(404, {"error": "not_found"})
++            return respond(200, {k: approval[k] for k in ("id", "status", "action", "action_sha256", "evidence",
++                                                          "result")})
++        if method == "POST" and path.startswith("/approvals/") and path.endswith("/resume"):
++            return self.resume(path.split("/")[2])
++        if method == "POST" and path.startswith("/approvals/"):
++            return self.decide(path.split("/")[2], body, user)
+         if (method, path) == ("POST", "/admin/releases"):
+             return self.release(body)
+         if (method, path) == ("POST", "/admin/imports"):
+@@ -155,6 +172,49 @@
+         except (llm.LLMError, ValueError):
+             pass
+ 
++    # -- approvals -------------------------------------------------------------------------------------------------------
++    def decide(self, approval_id, body, user):
++        approval = self.store.approval(approval_id)
++        if approval is None:
++            return respond(404, {"error": "not_found"})
++        decision = body.get("decision")
++        if decision not in ("approve", "reject"):
++            return respond(400, {"error": "invalid_decision"})
++        if body.get("action_sha256") != approval["action_sha256"]:
++            return respond(409, {"error": "action_changed"})
++        status = "approved" if decision == "approve" else "rejected"
++        # The decision is saved before anything acts on it.
++        if not self.store.set_approval(approval_id, ("pending",), status=status, decided_at=self.store.now(),
++                                       decided_by=user["user"]):
++            return respond(409, {"error": "already_decided", "state": self.store.approval(approval_id)["status"]})
++        if status == "rejected":
++            return respond(200, {"state": "rejected"})
++        return self.execute(approval_id)
++
++    def resume(self, approval_id):
++        approval = self.store.approval(approval_id)
++        if approval is None:
++            return respond(404, {"error": "not_found"})
++        if approval["status"] not in ("approved", "unknown"):
++            return respond(409, {"error": "nothing_to_resume", "state": approval["status"]})
++        return self.execute(approval_id)
++
++    def execute(self, approval_id):
++        """Carry out a recorded decision. A retry repeats it with the same key; it never asks the model again."""
++        approval = self.store.approval(approval_id)
++        action = approval["action"]
++        try:
++            result = execute_refund(self.world, action["charge_id"], action["amount_cents"], key=f"refund:{approval_id}",
++                                    timeout=self.settings["refund_timeout_s"])
++        except RefundUnknown:
++            self.store.set_approval(approval_id, ("approved", "unknown"), status="unknown")
++            return respond(202, {"state": "unknown", "detail": "billing's answer was lost; resume to find out"})
++        except RefundRejected as error:
++            self.store.set_approval(approval_id, ("approved", "unknown"), status="failed", result={"error": str(error)})
++            return respond(200, {"state": "failed", "error": str(error)})
++        self.store.set_approval(approval_id, ("approved", "unknown"), status="executed", result=result)
++        return respond(200, {"state": "executed", "result": result})
++
+     # -- admin -----------------------------------------------------------------------------------------------------------
+     def release(self, body):
+         prompt, version = body.get("prompt"), body.get("version")
+--- stage-03/metrics.py
++++ stage-04/metrics.py
+@@ -15,6 +15,8 @@
+                                   "before in that window (traces)",
+     "hand_labelled_cases": "cases in the frozen evaluation set (eval_set.json)",
+     "agent_handover_share_30d": "share of agent-loop runs in the last 30 days handed to a person (traces)",
++    "approval_wait_p95_hours": "95th percentile of how long approvals created in the last 30 days waited for a "
++                               "decision, counting open ones up to now (approvals)",
+ }
+ 
+ 
+@@ -33,8 +35,12 @@
+         if any(sp.get("name") == "route" and sp.get("route") == "billing_open" for sp in json.loads(spans)):
+             agent_runs += 1
+             handovers += outcome == "handed_over"
++    waits = sorted(((decided or now) - created) / 3600 for created, decided in store.db.execute(
++        "SELECT created_at, decided_at FROM approvals WHERE created_at >= ?", (now - 30 * DAY,)))
++    p95 = waits[min(len(waits) - 1, int(0.95 * len(waits)))] if waits else 0.0
+     labelled = len(json.loads((HERE / "eval_set.json").read_text())["cases"])
+     return {"requests_over_60s": over,
+             "repeated_question_share_7d": round(repeats / len(shas), 4) if shas else 0.0,
+             "hand_labelled_cases": labelled,
+-            "agent_handover_share_30d": round(handovers / agent_runs, 4) if agent_runs else 0.0}
++            "agent_handover_share_30d": round(handovers / agent_runs, 4) if agent_runs else 0.0,
++            "approval_wait_p95_hours": round(p95, 4)}
+--- stage-03/orchestration.py
++++ stage-04/orchestration.py
+@@ -4,23 +4,33 @@
+ - **Help center**: retrieve, draft, check, decide (the pipeline of stages 0 to 2).
+ - **Duplicate charge**, a fixed workflow written as code: the customer's payments for the month, the refund status
+   of each charge in a duplicated invoice, then one model call to explain them. Code finds the duplicate; the model
+-  only writes the explanation, which is checked against the records it was shown.
++  only writes the explanation, which is checked against the records it was shown. Then code offers a refund of the
++  later charge as a pending approval for a person, unless one is already open for that charge. The reply says what
++  is true: a refund has been requested, not made.
+ - **Another billing question**, an agent loop: the model chooses tools until it answers, at most 5 model calls. Its
+   answer is checked against every tool result of the run. A tool call that timed out is retried once.
+ 
+ Each model call goes through `llm.chat()`, wrapped in the handler's retry loop from stage 1.
+ """
+ 
++import hashlib
+ import json
+ from datetime import datetime, timezone
+ 
+ import llm
+ from checks import check_answer, check_values, parse_answer, parse_json
+-from tools import ToolTimeout, describe_charge
++from tools import ToolTimeout, describe_charge, dollars
+ 
+ FIXED_DECLINE = "I couldn't find a reliable answer to that in the help center. Please contact support through live chat."
+ FIXED_HANDOVER = "I've passed your question to our support team, who will reply in this conversation."
++FIXED_REQUESTED = ("I've asked our billing team to approve a refund of {amount} for {charge}. "
++                   "You'll see the result here once a person has approved it.")
++FIXED_ALREADY_REQUESTED = "A refund for {charge} is already waiting for a person's approval."
+ FIXED_NO_DUPLICATE = "I couldn't find a duplicate charge on your account for that month. Our support team can look further."
++
++
++def action_sha(action):
++    return hashlib.sha256(json.dumps(action, sort_keys=True).encode()).hexdigest()
+ 
+ 
+ class Orchestrator:
+@@ -30,6 +40,7 @@
+         self.prompts = system.prompts
+         self.retrieval = system.retrieval
+         self.tools = system.tools
++        self.store = system.store
+ 
+     def today(self):
+         return datetime.fromtimestamp(self.world.rt.now(), tz=timezone.utc).strftime("%Y-%m-%d")
+@@ -115,7 +126,25 @@
+         trace.span("decide", problems=problems)
+         if problems:
+             return FIXED_HANDOVER, "handed_over", []
+-        return parsed["answer"], "answered", []
++        return self.offer_refund(parsed["answer"], message, duplicated, statuses, user, trace), "answered", []
++
++    def offer_refund(self, answer, message, duplicated, statuses, user, trace):
++        """Offer to refund the later charge of the duplicate, as a pending approval. Code decides; a person approves."""
++        unrefunded = [c for c in duplicated if not statuses[c["id"]]["refunded"]]
++        if len(unrefunded) < 2:
++            return answer
++        charge = max(unrefunded, key=lambda c: c["id"])
++        trace.span("offer_refund", charge=charge["id"])
++        if self.store.open_approval(charge["id"]):
++            return f"{answer} {FIXED_ALREADY_REQUESTED.format(charge=charge['id'])}"
++        action = {"charge_id": charge["id"], "amount_cents": charge["amount_cents"]}
++        evidence = {"payments": [{k: c[k] for k in ("id", "invoice", "amount_cents", "date", "status")}
++                                 for c in duplicated],
++                    "refund_status": statuses, "customer_words": message, "model_reason": answer}
++        self.store.create_approval({"conversation_id": getattr(trace, "row", {}).get("conversation_id"), "customer": user["customer"],
++                                    "charge_id": charge["id"], "amount_cents": charge["amount_cents"], "action": action,
++                                    "action_sha256": action_sha(action), "evidence": evidence})
++        return f"{answer} {FIXED_REQUESTED.format(amount=dollars(charge['amount_cents']), charge=charge['id'])}"
+ 
+     # -- another billing question: an agent loop -----------------------------------------------------------------------
+     def agent(self, message, versions, user, trace):
+--- stage-03/settings.json
++++ stage-04/settings.json
+@@ -37,5 +37,7 @@
+   "content_retention_days": 30,
+   "max_agent_calls": 5,
+   "tool_timeout_s": 30,
+-  "tool_retry_attempts": 2
++  "tool_retry_attempts": 2,
++  "auto_refund_limit_cents": 0,
++  "refund_timeout_s": 30
+ }
+--- stage-03/store.py
++++ stage-04/store.py
+@@ -5,6 +5,8 @@
+   traces, so retention and deletion apply in one place.
+ - Every request leaves a request record (written by the edge) and, for chat, a trace.
+ - Small shared state: per-user request counters, flags (the kill switch), and id counters.
++- Approvals: a refund waiting for a person, the evidence they see, their decision, and the outcome. At most one
++  open approval (pending, approved, or unknown) per charge, enforced by a partial unique index.
+ 
+ Each instance opens its own connection. Every write is one short transaction that never waits on anything.
+ """
+@@ -25,7 +27,14 @@
+   question_ref TEXT, reply_ref TEXT, question_sha TEXT, outcome TEXT, tokens_in INTEGER, tokens_out INTEGER);
+ CREATE TABLE IF NOT EXISTS limits (user TEXT, window_start REAL, count INTEGER, PRIMARY KEY (user, window_start));
+ CREATE TABLE IF NOT EXISTS flags (name TEXT PRIMARY KEY, value TEXT);
++CREATE TABLE IF NOT EXISTS approvals (id TEXT PRIMARY KEY, conversation_id TEXT, customer TEXT, charge_id TEXT,
++  amount_cents INTEGER, action TEXT, action_sha256 TEXT, evidence TEXT, status TEXT, created_at REAL,
++  decided_at REAL, decided_by TEXT, result TEXT);
++CREATE UNIQUE INDEX IF NOT EXISTS one_open_approval_per_charge ON approvals (charge_id)
++  WHERE status IN ('pending', 'approved', 'unknown');
+ """
++
++OPEN = ("pending", "approved", "unknown")
+ 
+ DAY = 86400.0
+ 
+@@ -139,3 +148,45 @@
+     def set_flag(self, name, value):
+         self.tx([("INSERT INTO flags VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value",
+                   (name, value))])
++
++    # -- approvals -------------------------------------------------------------------------------------------------------
++    def open_approval(self, charge_id):
++        marks = ", ".join("?" for _ in OPEN)
++        row = self.db.execute(f"SELECT * FROM approvals WHERE charge_id = ? AND status IN ({marks})",
++                              (charge_id, *OPEN)).fetchone()
++        return self._approval(row)
++
++    def create_approval(self, row):
++        approval_id = self.next_id("apr")
++        row = dict(row, id=approval_id, status="pending", created_at=self.now(), decided_at=None, decided_by=None,
++                   result=None, action=json.dumps(row["action"], sort_keys=True), evidence=json.dumps(row["evidence"]))
++        columns = ", ".join(row)
++        marks = ", ".join(f":{k}" for k in row)
++        self.tx([(f"INSERT INTO approvals ({columns}) VALUES ({marks})", row)])
++        return approval_id
++
++    def approval(self, approval_id):
++        return self._approval(self.db.execute("SELECT * FROM approvals WHERE id = ?", (approval_id,)).fetchone())
++
++    def approvals(self, status):
++        rows = self.db.execute("SELECT * FROM approvals WHERE status = ? ORDER BY created_at", (status,)).fetchall()
++        return [self._approval(r) for r in rows]
++
++    def set_approval(self, approval_id, expected, **fields):
++        """Change an approval only if its status is still one of `expected`. Returns True if it changed."""
++        if "result" in fields:
++            fields["result"] = json.dumps(fields["result"], sort_keys=True)
++        sets = ", ".join(f"{k} = ?" for k in fields)
++        marks = ", ".join("?" for _ in expected)
++        cursor = self.tx([(f"UPDATE approvals SET {sets} WHERE id = ? AND status IN ({marks})",
++                           (*fields.values(), approval_id, *expected))])[0]
++        return cursor.rowcount == 1
++
++    @staticmethod
++    def _approval(row):
++        if row is None:
++            return None
++        out = dict(row)
++        for key in ("action", "evidence", "result"):
++            out[key] = json.loads(out[key]) if out[key] else None
++        return out
+--- stage-03/tools.py
++++ stage-04/tools.py
+@@ -3,7 +3,8 @@
+ - The customer always comes from the session, never from the model's arguments: a tool refuses any argument it
+   doesn't declare, including `customer`.
+ - A charge id is accepted only if this run already saw it in the customer's own payments (argument provenance).
+-- Every tool is read-only at this stage.
++- The read tools are open to the model. The one tool with a side effect, a refund, is not: code calls it only for
++  an approval a person has decided, with an idempotency key that billing enforces.
+ - Billing records are formatted as text for the model, with amounts in dollars, so that the checks can compare the
+   reply with exactly what the model was shown.
+ """
+@@ -81,3 +82,23 @@
+                                                           timeout=timeout if timeout is not None else self.tools.timeout)
+         except Exception as error:
+             raise ToolTimeout(type(error).__name__) from error
++
++
++class RefundUnknown(Exception):
++    """The refund's outcome is unknown: billing may or may not have made it."""
++
++
++class RefundRejected(Exception):
++    pass
++
++
++def execute_refund(world, charge_id, amount_cents, key, timeout):
++    """Called only for an approved refund, never by the model. The same key always means the same refund."""
++    from billing import BillingTimeout, KeyReused  # the world's error types
++
++    try:
++        return world.billing.refund(charge_id, amount_cents, key=key, timeout=timeout)
++    except BillingTimeout as error:
++        raise RefundUnknown(str(error)) from error
++    except KeyReused as error:
++        raise RefundRejected("key_reused") from error

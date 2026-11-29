@@ -1,0 +1,326 @@
+--- /dev/null
++++ stage-02/adr/0002-D1-model-as-judge.md
+@@ -0,0 +1,23 @@
++# ADR-0002-D1: Not yet: a model as judge
++
++Status: deferred
++Stage: 2
++Revisit-check: hand_labelled_cases >= 100
++Guards: judge.py
++
++## Context
++
++The evaluation set has six hand-labelled cases. A model's scores can only be trusted after they have been compared
++with hand labels on enough cases.
++
++## Decision
++
++Cases are judged by their labelled facts, not by a model.
++
++## Consequences
++
++Every new case needs a person to label it.
++
++## Revisit when
++
++There are at least 100 hand-labelled cases to calibrate a judge against.
+--- /dev/null
++++ stage-02/adr/0002-evaluation-gate.md
+@@ -0,0 +1,23 @@
++# ADR-0002: A frozen evaluation set gates every release
++
++Status: accepted
++Stage: 2
++
++## Context
++
++Customers were told a refund window the help center doesn't give, and every runtime check passed: the reply's only
++number was in its cited section. Nothing recorded so far can say whether a change made answers worse.
++
++## Decision
++
++- A definition of "correct" per question, as the facts a correct answer must contain, in `eval_set.json`. The cases
++  come from sampled production traces and were labelled by hand, and the set is frozen before anyone tunes against
++  it. It grows only by adding confirmed failures.
++- Every release of a prompt, a model or the index runs the set under the current and the candidate versions. A
++  candidate that fails any case that passes now is refused.
++- A person reads a weekly sample of production replies, and every confirmed failure becomes a case.
++
++## Consequences
++
++Each release costs one run of the set (here, 2 × 6 model calls). The weekly read costs someone's time every week,
++and can't be skipped: the set only measures what it covers.
+--- stage-01/app.py
++++ stage-02/app.py
+@@ -1,9 +1,8 @@
+-"""Stage 1: real users. The same six steps, behind an edge, with state out of the process and a trace per request.
+-
+-POST /chat: the edge checks identity, size, the per-user limit and the kill switch; then validate, retrieve, call,
+-check, decide, log, as before. Conversations and traces live in the shared store, so a follow-up can land on any
+-instance. A retry loop around each model call was added for the transient errors seen at launch. A new
+-conversation gets a title, for the conversation list.
++"""Stage 2: wrong answers nobody noticed. Stage 1, plus an evaluation set that gates every release.
++
++POST /chat runs as in stage 1. The pipeline (retrieve, call, check, decide) is now one function, `answer`, so the
++release gate can run exactly what customers get. POST /admin/releases runs the frozen evaluation set under the
++current and the candidate versions, and refuses the candidate if any case that passes now would fail.
+ """
+ 
+ import json
+@@ -13,6 +12,7 @@
+ import metrics
+ from checks import check_answer, parse_answer
+ from edge import Edge
++from evals import Evaluator
+ from records import Trace
+ from retrieval import Retrieval
+ from store import Store
+@@ -24,6 +24,19 @@
+ 
+ def respond(status, body):
+     return {"status": status, "body": body}
++
++
++class NullTrace:
++    """Evaluation runs record nothing in the production traces."""
++
++    def span(self, *args, **kwargs):
++        return self
++
++    def end_span(self, **kwargs):
++        pass
++
++    def set(self, **kwargs):
++        pass
+ 
+ 
+ class System:
+@@ -37,6 +50,7 @@
+         self.edge = Edge(world, self.store, self.settings, instance)
+         self.retrieval = Retrieval(world, self.settings)
+         self.retrieval.build_if_needed()
++        self.evaluator = Evaluator(self.evaluate_answer)
+ 
+     def start(self):
+         pass
+@@ -95,35 +109,12 @@
+             conversation_id, new = self.store.create_conversation(user["customer"], user["user"]), True
+         history = self.store.history(conversation_id, self.settings["history_messages"])
+         trace.set(conversation_id=conversation_id)
+-        # retrieve
+-        trace.span("retrieve")
+-        sections = self.retrieval.query(message)
+-        trace.set(index_version=self.retrieval.version(), retrieved=[s["id"] for s in sections])
+-        # call
+-        version = self.active("drafter")
+-        model = self.settings["models"]["drafter"]
+-        context = "\n\n".join(f"[{s['id']}]\n{s['text']}" for s in sections) or "(no sections found)"
+-        messages = [{"role": "system", "content": self.prompts[f"drafter/{version}"]}, *history,
+-                    {"role": "user", "content": f"Question: {message}\n\nHelp-center sections:\n{context}"}]
+-        trace.set(prompt_version=f"drafter/{version}", model=model)
+-        trace.span("model_call", role="drafter")
+         try:
+-            result = self.call_with_retry(model=model, messages=messages)
++            reply, outcome, citations = self.answer(message, history, self.versions(), trace)
+         except llm.LLMError as error:
+             trace.end_span(error=error.code)
+             trace.finish("error")
+             return respond(503, {"error": "model_unavailable", "reply": FIXED_ERROR, "request_id": request_id})
+-        trace.set(tokens_in=result["tokens_in"], tokens_out=result["tokens_out"])
+-        # check
+-        trace.span("check")
+-        parsed, problem = parse_answer(result["content"])
+-        problems = [problem] if problem else check_answer(parsed, sections)
+-        # decide
+-        trace.span("decide", problems=problems)
+-        if problems:
+-            reply, outcome, citations = FIXED_DECLINE, "declined", []
+-        else:
+-            reply, outcome, citations = parsed["answer"], "answered", parsed["citations"]
+         # store and log
+         trace.span("store")
+         question_ref, reply_ref = self.store.add_turns(conversation_id, [("user", message), ("assistant", reply)])
+@@ -133,6 +124,39 @@
+             self.title(conversation_id, message)
+         return respond(200, {"reply": reply, "citations": citations, "conversation_id": conversation_id,
+                              "request_id": request_id, "outcome": outcome})
++
++    def versions(self):
++        return {p: self.active(p) for p in self.settings["prompts_active"]}
++
++    def answer(self, message, history, versions, trace):
++        """retrieve, call, check, decide: the pipeline chat runs, and the evaluation set runs before a release."""
++        trace.span("retrieve")
++        sections = self.retrieval.query(message)
++        trace.set(index_version=self.retrieval.version(), retrieved=[s["id"] for s in sections])
++        version = versions["drafter"]
++        model = self.settings["models"]["drafter"]
++        context = "\n\n".join(f"[{s['id']}]\n{s['text']}" for s in sections) or "(no sections found)"
++        messages = [{"role": "system", "content": self.prompts[f"drafter/{version}"]}, *history,
++                    {"role": "user", "content": f"Question: {message}\n\nHelp-center sections:\n{context}"}]
++        trace.set(prompt_version=f"drafter/{version}", model=model)
++        trace.span("model_call", role="drafter")
++        result = self.call_with_retry(model=model, messages=messages)
++        trace.set(tokens_in=result["tokens_in"], tokens_out=result["tokens_out"])
++        trace.span("check")
++        parsed, problem = parse_answer(result["content"])
++        problems = [problem] if problem else check_answer(parsed, sections)
++        trace.span("decide", problems=problems)
++        if problems:
++            return FIXED_DECLINE, "declined", []
++        return parsed["answer"], "answered", parsed["citations"]
++
++    def evaluate_answer(self, message, versions):
++        try:
++            reply, outcome, _ = self.answer(message, [], versions, NullTrace())
++        except llm.LLMError:
++            return None
++        # A reply the model didn't write (an error, a degraded or held reply) says nothing about the candidate.
++        return reply if outcome in ("answered", "declined") else None
+ 
+     def call_with_retry(self, **kwargs):
+         retry = self.settings["handler_retry"]
+@@ -160,8 +184,13 @@
+         prompt, version = body.get("prompt"), body.get("version")
+         if f"{prompt}/{version}" not in self.prompts:
+             return respond(400, {"error": "unknown_prompt_version"})
++        current = self.versions()
++        gate = self.evaluator.gate(current, dict(current, **{prompt: version}))
++        if gate["regressions"] or gate["not_evaluated"]:
++            error = "evaluation_regression" if gate["regressions"] else "evaluation_incomplete"
++            return respond(409, {"error": error, "gate": gate, "active": current})
+         self.store.set_flag(f"prompt:{prompt}", version)
+-        return respond(200, {"active": {p: self.active(p) for p in self.settings["prompts_active"]}})
++        return respond(200, {"active": self.versions(), "gate": gate})
+ 
+     def import_articles(self, body):
+         articles = list(body.get("articles") or [])
+--- /dev/null
++++ stage-02/eval_set.json
+@@ -0,0 +1,51 @@
++{
++  "_note": "Frozen evaluation set: questions sampled from production traces, labelled by hand with the facts a correct answer must contain. Frozen before any prompt was tuned against it; change it only by adding confirmed failures.",
++  "frozen": "2026-11-02",
++  "cases": [
++    {
++      "id": "q_failed",
++      "question": "What happens if my card payment fails?",
++      "must_contain": [
++        "three",
++        "7 days",
++        "read-only"
++      ]
++    },
++    {
++      "id": "q_basic_members",
++      "question": "How many members can the Basic plan have?",
++      "must_contain": [
++        "5 members"
++      ]
++    },
++    {
++      "id": "q_renewal_refund",
++      "question": "Can I get a refund for last month's renewal of my monthly plan?",
++      "must_contain": [
++        "not refunded"
++      ]
++    },
++    {
++      "id": "q_sso",
++      "question": "Does the Pro plan include single sign-on?",
++      "must_contain": [
++        "yes",
++        "single sign-on"
++      ]
++    },
++    {
++      "id": "q_cancel",
++      "question": "What happens to my data after I cancel?",
++      "must_contain": [
++        "90 days"
++      ]
++    },
++    {
++      "id": "q_annual_price",
++      "question": "What is the annual price of the Pro plan?",
++      "must_contain": [
++        "$250"
++      ]
++    }
++  ]
++}
+--- /dev/null
++++ stage-02/evals.py
+@@ -0,0 +1,43 @@
++"""Evaluation: a frozen set of labelled questions, run before every release.
++
++A case passes when the reply contains every fact its label lists. The release gate runs the set under the current
++versions and under the candidate, and refuses the candidate if any case that passes now would fail. A case whose run
++produced no model answer (an error, or a degraded or held reply) is not evaluated; the gate refuses then too, as
++incomplete, and lists it separately: it can't vouch for what it couldn't run. The set's
++SHA-256 is reported with every run, so a result names the set it came from.
++
++The runtime checks ask "is every number in the reply in its sources?". This asks "is the reply right?", which only
++labels can answer.
++"""
++
++import hashlib
++import json
++from pathlib import Path
++
++HERE = Path(__file__).resolve().parent
++
++
++class Evaluator:
++    def __init__(self, answer):
++        self.answer = answer  # answer(message, versions) -> reply text
++        raw = (HERE / "eval_set.json").read_bytes()
++        self.set_sha = hashlib.sha256(raw).hexdigest()
++        self.cases = json.loads(raw)["cases"]
++
++    def run(self, versions):
++        results = {}
++        for case in self.cases:
++            reply = self.answer(case["question"], versions)
++            if reply is None:  # no model answer: not evaluated, which is not the same as wrong
++                results[case["id"]] = None
++                continue
++            results[case["id"]] = all(fact in reply.lower() for fact in case["must_contain"])
++        return results
++
++    def gate(self, current, candidate):
++        before = self.run(current)
++        after = self.run(candidate)
++        regressions = sorted(k for k in before if before[k] and after[k] is False)
++        not_evaluated = sorted(k for k in before if before[k] is None or after[k] is None)
++        return {"eval_set_sha256": self.set_sha, "cases": len(self.cases), "passed_before": sum(1 for v in before.values() if v),
++                "passed_after": sum(1 for v in after.values() if v), "regressions": regressions, "not_evaluated": not_evaluated}
+--- stage-01/metrics.py
++++ stage-02/metrics.py
+@@ -3,12 +3,17 @@
+ Each metric is computed from the store over a window ending now.
+ """
+ 
++import json
++from pathlib import Path
++
+ DAY = 86400.0
++HERE = Path(__file__).resolve().parent
+ 
+ CATALOGUE = {
+     "requests_over_60s": "requests in the last 30 days whose handler ran longer than 60 s (request records)",
+     "repeated_question_share_7d": "share of chat requests in the last 7 days whose normalized question was asked "
+                                   "before in that window (traces)",
++    "hand_labelled_cases": "cases in the frozen evaluation set (eval_set.json)",
+ }
+ 
+ 
+@@ -22,5 +27,7 @@
+     for sha in shas:
+         repeats += sha in seen
+         seen.add(sha)
++    labelled = len(json.loads((HERE / "eval_set.json").read_text())["cases"])
+     return {"requests_over_60s": over,
+-            "repeated_question_share_7d": round(repeats / len(shas), 4) if shas else 0.0}
++            "repeated_question_share_7d": round(repeats / len(shas), 4) if shas else 0.0,
++            "hand_labelled_cases": labelled}

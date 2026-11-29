@@ -1,0 +1,312 @@
+--- stage-10/adr/0004-D1-durable-workflow-engine.md
++++ stage-11/adr/0004-D1-durable-workflow-engine.md
+@@ -1,6 +1,6 @@
+ # ADR-0004-D1: Not yet: a durable workflow engine
+ 
+-Status: deferred
++Status: superseded by ADR-0011-A1
+ Stage: 4
+ Revisit-check: approval_wait_p95_hours > 8
+ Guards: workflow_engine.py
+--- /dev/null
++++ stage-11/adr/0011-A1-durable-workflow-engine.md
+@@ -0,0 +1,20 @@
++# ADR-0011-A1: A durable workflow engine for approvals that wait days
++
++Status: accepted
++Stage: 11
++Supersedes: ADR-0004-D1
++
++## Context
++
++The lender's approvals can wait for days, across deploys, with reminders and deadlines. ADR-0004-D1's condition
++(approvals waiting longer than 8 hours at the 95th percentile) is met.
++
++## Decision
++
++Long approvals move to a durable workflow engine: the wait is a durable timer and a signal, with model calls as
++activities. This demo doesn't build one; Article #47's demo runs that design on a real Temporal server, including a
++worker killed during a 24-hour timer.
++
++## Consequences
++
++Workflow code must be deterministic, and changing it needs workflow versioning (Article #47).
+--- /dev/null
++++ stage-11/adr/0011-audit-record-per-decision.md
+@@ -0,0 +1,27 @@
++# ADR-0011: An audit record per decision, apart from traces and from personal content
++
++Status: accepted
++Stage: 11
++
++## Context
++
++A consumer lender wants the assistant to propose actions its staff approve. Its compliance team asks whether, for
++any decision, the system can show what the customer asked, what information was used, which model and instructions
++produced the recommendation, who approved it and on what basis, months later. The traces can't: their content
++expires after 30 days, and they would hold personal content that must be deletable.
++
++## Decision
++
++- An append-only, hash-chained audit log, one set of entries per decision: the offer (the question by SHA-256, the
++  records used, the release, prompts and models, the action and evidence by SHA-256), the decision (approver, basis),
++  and the outcome (with billing's refund id). It holds no message text.
++- Decisions are reconstructed from these entries, never re-run: no model is asked.
++- Erasure deletes a user's stored messages and redacts their words in approval evidence; the audit log stays complete.
++- Residency per tenant, and deletion from backups, are documented, not built; whether a law applies is a question for
++  legal and compliance teams (Article #41).
++
++## Consequences
++
++Records that must last as long as the rules require, and no longer. A stricter change process for everything in the
++release manifest. Verification detects an altered entry, but anyone who can rewrite the whole chain can forge it: a
++real system anchors the chain outside the database.
+--- stage-10/app.py
++++ stage-11/app.py
+@@ -1,4 +1,8 @@
+-"""Stage 10: a model deprecation. Stage 9, with releases: a manifest pins every prompt version and model snapshot
++"""Stage 11: a regulated customer. Stage 10, with an append-only audit record per decision (audit.py), a decision
++endpoint that answers from that record alone, and erasure of a user's stored content that leaves the record intact.
++Approvals that wait for days would get a durable workflow engine (ADR-0011-A1): accepted, not built here.
++
++From stage 10: a model deprecation. Stage 9, with releases: a manifest pins every prompt version and model snapshot
+ (plus the tool schemas, the code, each tenant's index and the evaluation set); the release id goes on every record;
+ a candidate is evaluated per tenant, serves a share of new conversations, and is promoted; any earlier release can be
+ activated again by reference, after a preflight that refuses a retired model.
+@@ -45,6 +49,7 @@
+ import llm
+ import metrics
+ import releases
++from audit import AuditLog
+ from edge import Edge
+ from evals import Evaluator
+ from jobs import Queue
+@@ -98,6 +103,7 @@
+         self.retrieval = Retrieval(world, self.settings, self.tenants)
+         self.retrieval.build_if_needed()
+         self.tools = Tools(world, self.settings)
++        self.audit = AuditLog(self.store)
+         self.orchestrator = Orchestrator(self)
+         self.evaluator = Evaluator(self.evaluate_answer)
+         self.queue = Queue(self.store, self.settings)
+@@ -156,6 +162,14 @@
+         if (method, path) == ("POST", "/admin/kill-switch"):
+             self.store.set_flag("kill_switch", "on" if body.get("on") else "off")
+             return respond(200, {"kill_switch": self.store.flag("kill_switch")})
++        if method == "GET" and path.startswith("/admin/decisions/"):
++            return self.decision(path.rsplit("/", 1)[1], user["tenant"])
++        if (method, path) == ("GET", "/admin/audit/verify"):
++            return respond(200, self.audit.verify())
++        if (method, path) == ("POST", "/admin/erasure"):
++            if not body.get("user"):
++                return respond(400, {"error": "no_user"})
++            return respond(200, self.store.erase_user_content(user["tenant"], body["user"]))
+         if (method, path) == ("GET", "/admin/costs"):
+             return respond(200, self.store.costs(user["tenant"]))
+         if (method, path) == ("GET", "/admin/metrics"):
+@@ -268,6 +282,8 @@
+                                        decided_by=user["user"]):
+             return respond(409, {"error": "already_decided",
+                                  "state": self.store.approval(approval_id, user["tenant"])["status"]})
++        self.audit.append(user["tenant"], approval_id, "decision",
++                          {"approver": user["user"], "decision": status, "action_sha256": body["action_sha256"]})
+         if status == "rejected":
+             return respond(200, {"state": "rejected"})
+         return self.execute(approval_id, user["tenant"])
+@@ -290,12 +306,27 @@
+                                     timeout=self.settings["refund_timeout_s"])
+         except RefundUnknown:
+             self.store.set_approval(approval_id, ("approved", "unknown"), status="unknown")
++            self.audit.append(tenant, approval_id, "outcome", {"state": "unknown"})
+             return respond(202, {"state": "unknown", "detail": "billing's answer was lost; resume to find out"})
+         except RefundRejected as error:
+             self.store.set_approval(approval_id, ("approved", "unknown"), status="failed", result={"error": str(error)})
++            self.audit.append(tenant, approval_id, "outcome", {"state": "failed", "error": str(error)})
+             return respond(200, {"state": "failed", "error": str(error)})
+         self.store.set_approval(approval_id, ("approved", "unknown"), status="executed", result=result)
++        self.audit.append(tenant, approval_id, "outcome", {"state": "executed", "refund_id": result["refund_id"],
++                                                           "replayed": result["replayed"]})
+         return respond(200, {"state": "executed", "result": result})
++
++    def decision(self, decision_id, tenant):
++        """Reconstruct a decision from its audit entries: nothing is re-run and no model is asked. The only other read
++        is whether the customer's question text is still retained."""
++        record = self.audit.decision(decision_id, tenant)
++        if record is None:
++            return respond(404, {"error": "not_found"})
++        request = self.store.trace(record["asked"].get("request_id") or "", tenant)
++        ref = request.get("question_ref") if request else None
++        record["asked"]["question_text_retained"] = bool(ref and self.store.content(ref))
++        return respond(200, record)
+ 
+     # -- admin -----------------------------------------------------------------------------------------------------------
+     def release(self, body, user):
+--- /dev/null
++++ stage-11/audit.py
+@@ -0,0 +1,69 @@
++"""The audit record: one append-only, hash-chained log of every decision, kept apart from traces and from content.
++
++For each refund decision it records three entries: the offer (what was asked, as a SHA-256, and the request that asked
++it; the records the workflow used; the release, prompts and models that produced the explanation; the action
++and the evidence, by SHA-256), the decision (who, when, on what basis), and the outcome (executed, unknown or failed,
++with billing's refund id). It holds no message text, so erasing a customer's content leaves it complete.
++
++Each entry's hash covers the previous entry's hash, so changing or removing an entry breaks every hash after it. A
++decision is reconstructed from these entries alone: nothing is re-run, and no model is asked.
++"""
++
++import hashlib
++import json
++
++GENESIS = "0" * 64
++
++
++def entry_sha(prev_sha, entry):
++    return hashlib.sha256((prev_sha + json.dumps(entry, sort_keys=True)).encode()).hexdigest()
++
++
++def question_sha(text):
++    return hashlib.sha256(text.encode()).hexdigest()
++
++
++class AuditLog:
++    def __init__(self, store):
++        self.store = store
++        store.db.execute("CREATE TABLE IF NOT EXISTS audit (seq INTEGER PRIMARY KEY, tenant TEXT NOT NULL, "
++                         "decision_id TEXT, kind TEXT, at REAL, entry TEXT, prev_sha TEXT, sha TEXT)")
++
++    def append(self, tenant, decision_id, kind, payload):
++        db = self.store.db
++        db.execute("BEGIN IMMEDIATE")
++        last = db.execute("SELECT seq, sha FROM audit ORDER BY seq DESC LIMIT 1").fetchone()
++        seq, prev = (last[0] + 1, last[1]) if last else (1, GENESIS)
++        entry = {"seq": seq, "tenant": tenant, "decision_id": decision_id, "kind": kind, "at": self.store.now(),
++                 "payload": payload}
++        db.execute("INSERT INTO audit VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
++                   (seq, tenant, decision_id, kind, entry["at"], json.dumps(entry, sort_keys=True), prev,
++                    entry_sha(prev, entry)))
++        db.execute("COMMIT")
++
++    def verify(self):
++        prev = GENESIS
++        for seq, entry, prev_sha, sha in self.store.db.execute("SELECT seq, entry, prev_sha, sha FROM audit ORDER BY seq"):
++            if prev_sha != prev or entry_sha(prev, json.loads(entry)) != sha:
++                return {"ok": False, "first_bad_seq": seq}
++            prev = sha
++        return {"ok": True, "entries": self.store.db.execute("SELECT COUNT(*) FROM audit").fetchone()[0]}
++
++    def decision(self, decision_id, tenant):
++        rows = self.store.db.execute("SELECT entry FROM audit WHERE decision_id = ? AND tenant = ? ORDER BY seq",
++                                     (decision_id, tenant)).fetchall()
++        if not rows:
++            return None
++        entries = {e["kind"]: e for e in (json.loads(r[0]) for r in rows)}
++        offer, decided, outcome = entries.get("offer", {}), entries.get("decision", {}), entries.get("outcome", {})
++        o = offer.get("payload", {})
++        return {"decision_id": decision_id, "tenant": tenant,
++                "asked": {"question_sha256": o.get("question_sha256"), "request_id": o.get("request_id"),
++                          "at": offer.get("at")},
++                "records_used": o.get("records_used"),
++                "produced_by": {"release_id": o.get("release_id"), "prompts": o.get("prompts"), "models": o.get("models")},
++                "action": o.get("action"),
++                "approval": {**decided.get("payload", {}), "at": decided.get("at")},
++                "basis": {"action_sha256": o.get("action_sha256"), "evidence_sha256": o.get("evidence_sha256")},
++                "outcome": {**outcome.get("payload", {}), "at": outcome.get("at")},
++                "chain": self.verify()}
+--- stage-10/orchestration.py
++++ stage-11/orchestration.py
+@@ -35,6 +35,9 @@
+ 
+ Since stage 10, a run is served by one release: its manifest decides every prompt version and model snapshot, and its
+ id goes on the trace, every ledger row and any approval the run creates.
++
++Since stage 11, a refund offer also writes the decision's first audit entry: what was asked (as a SHA-256), the
++records used, the release, prompts and models, and the action and evidence by SHA-256.
+ """
+ 
+ import hashlib
+@@ -43,6 +46,7 @@
+ from datetime import datetime, timezone
+ 
+ import llm
++from audit import question_sha
+ from checks import check_answer, check_sentence, check_values, parse_answer, parse_json
+ from tools import ToolTimeout, describe_charge, dollars
+ 
+@@ -94,6 +98,7 @@
+         self.tools = system.tools
+         self.store = system.store
+         self.tenants = system.tenants
++        self.audit = system.audit
+         self._run = threading.local()  # the current run's context: each request runs in its own task
+ 
+     def today(self):
+@@ -127,7 +132,7 @@
+         versions = release["manifest"]["prompts"]
+         """`shown` collects (time, text) for every piece of the reply the customer has seen while it streamed."""
+         self._run.context = {"tenant": user["tenant"], "release_id": release["id"],
+-                             "models": release["manifest"]["models"], "request_id": request_id, "feature": feature, "workload": workload,
++                             "models": release["manifest"]["models"], "prompts": versions, "request_id": request_id, "feature": feature, "workload": workload,
+                         "calls": 0}
+         try:
+             return self.route(message, history, versions, user, trace, deadline_s, shown)
+@@ -267,10 +272,18 @@
+         evidence = {"payments": [{k: c[k] for k in ("id", "invoice", "amount_cents", "date", "status")}
+                                  for c in duplicated],
+                     "refund_status": statuses, "customer_words": message, "model_reason": answer}
+-        self.store.create_approval({"tenant": user["tenant"], "release_id": self._run.context["release_id"],
++        approval_id = self.store.create_approval({"tenant": user["tenant"], "release_id": self._run.context["release_id"],
+                                     "conversation_id": getattr(trace, "row", {}).get("conversation_id"), "customer": user["customer"],
+                                     "charge_id": charge["id"], "amount_cents": charge["amount_cents"], "action": action,
+                                     "action_sha256": action_sha(action), "evidence": evidence})
++        ctx = self._run.context
++        self.audit.append(user["tenant"], approval_id, "offer", {
++            "question_sha256": question_sha(message), "request_id": ctx["request_id"],
++            "records_used": [{"charge_id": c["id"], "invoice": c["invoice"], "refunded": statuses[c["id"]]["refunded"]}
++                             for c in duplicated],
++            "release_id": ctx["release_id"], "prompts": ctx["prompts"], "models": ctx["models"],
++            "action": action, "action_sha256": action_sha(action),
++            "evidence_sha256": hashlib.sha256(json.dumps(evidence, sort_keys=True).encode()).hexdigest()})
+         return f"{answer} {FIXED_REQUESTED.format(amount=dollars(charge['amount_cents']), charge=charge['id'])}"
+ 
+     # -- another billing question: an agent loop -----------------------------------------------------------------------
+--- stage-10/store.py
++++ stage-11/store.py
+@@ -9,6 +9,9 @@
+   open approval (pending, approved, or unknown) per charge, enforced by a partial unique index.
+ - The ledger: one row per model call, with its tags, tokens, price and outcome.
+ - Jobs and their messages: the queue of the background path (see jobs.py).
++- Since stage 11, erasure: a user's stored messages are deleted (with secure_delete on, so the text doesn't linger
++  in the database file), and the customer's words copied into approval evidence are replaced. The audit record (see
++  audit.py) holds no message text and stays as it is.
+ - Releases: each requested change, its manifest, its state and the gate's result. Since stage 10, every conversation,
+   trace, ledger row and approval names the release that served it.
+ - Admission after an outage (since stage 7, PROTOCOL-ADDENDUM-2.md): the pause the provider asked for (until its
+@@ -67,6 +70,7 @@
+         self.db = sqlite3.connect(path, isolation_level=None, check_same_thread=False, timeout=0)
+         self.db.row_factory = sqlite3.Row
+         world.rt.watch(self.db)
++        self.db.execute("PRAGMA secure_delete = ON")  # since stage 11: deleted content is overwritten in the file
+         self.db.executescript(SCHEMA)
+ 
+     def now(self):
+@@ -361,3 +365,19 @@
+         out["gate"] = json.loads(out["gate"]) if out["gate"] else None
+         out["manifest"] = json.loads(out["manifest"]) if out["manifest"] else None
+         return out
++
++    # -- erasure ---------------------------------------------------------------------------------------------------------
++    def erase_user_content(self, tenant, user):
++        conversations = [r[0] for r in self.db.execute("SELECT id FROM conversations WHERE tenant = ? AND user = ?",
++                                                       (tenant, user))]
++        marks = ", ".join("?" for _ in conversations) or "NULL"
++        refs = [r[0] for r in self.db.execute(f"SELECT content_id FROM turns WHERE conversation_id IN ({marks})",
++                                              conversations)]
++        approvals = self.db.execute(f"SELECT id, evidence FROM approvals WHERE tenant = ? AND conversation_id IN "
++                                    f"({marks})", (tenant, *conversations)).fetchall()
++        statements = [(f"DELETE FROM content WHERE id IN ({', '.join('?' for _ in refs) or 'NULL'})", refs)]
++        for approval_id, evidence in approvals:
++            redacted = dict(json.loads(evidence), customer_words="[erased]")
++            statements.append(("UPDATE approvals SET evidence = ? WHERE id = ?", (json.dumps(redacted), approval_id)))
++        self.tx(statements)
++        return {"conversations": len(conversations), "messages_deleted": len(refs), "approvals_redacted": len(approvals)}

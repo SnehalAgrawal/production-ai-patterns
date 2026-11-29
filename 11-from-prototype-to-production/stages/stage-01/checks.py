@@ -1,0 +1,41 @@
+"""Checks after the model call.
+
+- The output must be the JSON the prompt asked for.
+- Every citation must be a section that retrieval returned.
+- Every number in the answer must appear in a cited section. This checks where a value came from, not whether the
+  answer is right: a reply that misreads a section can pass.
+"""
+
+import json
+import re
+
+NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
+
+
+def numbers(text):
+    return {n.replace(",", "").rstrip(".") for n in NUMBER.findall(text)}
+
+
+def parse_answer(content):
+    try:
+        data = json.loads(content)
+    except ValueError:
+        return None, "invalid_json"
+    if not isinstance(data, dict) or not isinstance(data.get("answer"), str):
+        return None, "invalid_schema"
+    citations = data.get("citations", [])
+    if not isinstance(citations, list) or not all(isinstance(c, str) for c in citations):
+        return None, "invalid_schema"
+    return {"answer": data["answer"], "citations": citations}, None
+
+
+def check_answer(parsed, sections):
+    problems = []
+    retrieved = {s["id"]: s["text"] for s in sections}
+    for citation in parsed["citations"]:
+        if citation not in retrieved:
+            problems.append("citation_not_retrieved")
+    cited_text = " ".join(retrieved.get(c, "") for c in parsed["citations"])
+    if numbers(parsed["answer"]) - numbers(cited_text):
+        problems.append("unsupported_value")
+    return problems

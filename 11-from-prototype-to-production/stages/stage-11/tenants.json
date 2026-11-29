@@ -1,0 +1,5 @@
+{
+  "_note": "Per-tenant knobs: data, validated and visible, not a forked prompt. retrieval_min_score is per tenant because BM25 scores depend on the size of each help center: the 3.0 tuned on acme's in stage 0 returns nothing from globex's three sections.",
+  "acme": {"product_name": "the project-management app", "retrieval_min_score": 3.0},
+  "globex": {"product_name": "Globex Analytics", "retrieval_min_score": 2.0}
+}

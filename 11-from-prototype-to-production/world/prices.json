@@ -1,0 +1,18 @@
+{
+  "_note": "Illustrative prices in nano-dollars per token, version 2026-11. Not any provider's prices.",
+  "version": "2026-11",
+  "models": {
+    "small-2026-06": {
+      "in": 100,
+      "out": 400
+    },
+    "medium-2026-06": {
+      "in": 1000,
+      "out": 4000
+    },
+    "medium-2026-11": {
+      "in": 1000,
+      "out": 4000
+    }
+  }
+}

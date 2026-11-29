@@ -1,0 +1,387 @@
+--- /dev/null
++++ stage-05/adr/0005-D1-faster-model.md
+@@ -0,0 +1,24 @@
++# ADR-0005-D1: Not yet: a faster model
++
++Status: deferred
++Stage: 5
++Revisit-check: hand_labelled_cases >= 30
++Guards: none
++
++## Context
++
++The breakdown shows the draft is one part of the wait, and a faster model only shortens that part. A different model
++is a different system, and six labelled cases can't say whether it's good enough.
++
++## Decision
++
++Keep the drafting model; fix the order and the waiting first.
++
++## Consequences
++
++The draft still takes 2.0 s; streaming hides most of it.
++
++## Revisit when
++
++The evaluation set is large enough (30 cases or more here) to tell whether a faster model's answers are good enough.
++A candidate model then goes through the release gate like any other change.
+--- /dev/null
++++ stage-05/adr/0005-one-deadline-parallel-stream.md
+@@ -0,0 +1,24 @@
++# ADR-0005: One deadline per request, parallel lookups, a streamed reply checked per sentence
++
++Status: accepted
++Stage: 5
++
++## Context
++
++Customers say the chat feels slow, and someone proposes a faster model. The trace's spans break the wait down: the
++help-center reply waits 2.5 s for its first visible text (router, search, then the whole draft), the duplicate-charge
++answer takes 4.0 s with its two refund-status lookups one after the other, and a slow billing call makes a customer
++wait as long as billing does (28 s here) because every call has its own 30-second timeout.
++
++## Decision
++
++- One deadline per chat request, 10 s, passed down: every call gets what is left of it, and a retry is skipped when
++  there is no time for it. Running out returns 504.
++- Independent lookups run at the same time (the refund status of each duplicated charge).
++- The help-center reply streams. Each sentence is checked against the retrieved sections before it is shown; at the
++  first sentence that fails, showing stops and a notice says the rest was withheld (Article #19's third policy).
++
++## Consequences
++
++A deadline turns some slow successes into failures. That's a product decision, so the 10 s has an owner. A sentence
++that passes its check is not shown to be right.
+--- stage-04/app.py
++++ stage-05/app.py
+@@ -1,5 +1,9 @@
+-"""Stage 4: the assistant may issue refunds. Stage 3, plus approvals.
+-
++"""Stage 5: a slow request. Stage 4, with one deadline per chat request and a streamed help-center reply.
++
++Chat passes its 10-second deadline to orchestration, which gives every call what is left of it; a request that runs
++out of time gets 504. The pieces of a streamed reply the customer has already seen are returned with their times.
++
++From stage 4:
+ The duplicate-charge workflow now ends with a pending approval, not an action. A reviewer sees the evidence and the
+ exact action, and approves it by its SHA-256. The approval is saved as approved before billing is called, and the
+ refund carries the key `refund:<approval id>`, which billing enforces. If billing's answer is lost, the approval is
+@@ -14,7 +18,7 @@
+ import metrics
+ from edge import Edge
+ from evals import Evaluator
+-from orchestration import Orchestrator
++from orchestration import DeadlineExceeded, Orchestrator
+ from records import Trace
+ from retrieval import Retrieval
+ from store import Store
+@@ -135,12 +139,17 @@
+             conversation_id, new = self.store.create_conversation(user["customer"], user["user"]), True
+         history = self.store.history(conversation_id, self.settings["history_messages"])
+         trace.set(conversation_id=conversation_id)
+-        try:
+-            reply, outcome, citations = self.orchestrator.run(message, history, self.versions(), user, trace)
++        shown = []
++        try:
++            reply, outcome, citations = self.orchestrator.run(message, history, self.versions(), user, trace,
++                                                              deadline_s=self.settings["chat_deadline_s"], shown=shown)
+         except llm.LLMError as error:
+             trace.end_span(error=error.code)
+             trace.finish("error")
+             return respond(503, {"error": "model_unavailable", "reply": FIXED_ERROR, "request_id": request_id})
++        except DeadlineExceeded:
++            trace.finish("deadline_exceeded")
++            return respond(504, {"error": "deadline_exceeded", "reply": FIXED_ERROR, "request_id": request_id})
+         # store and log
+         trace.span("store")
+         question_ref, reply_ref = self.store.add_turns(conversation_id, [("user", message), ("assistant", reply)])
+@@ -148,8 +157,10 @@
+         trace.finish(outcome)
+         if new:
+             self.title(conversation_id, message)
+-        return respond(200, {"reply": reply, "citations": citations, "conversation_id": conversation_id,
+-                             "request_id": request_id, "outcome": outcome})
++        response = respond(200, {"reply": reply, "citations": citations, "conversation_id": conversation_id,
++                                 "request_id": request_id, "outcome": outcome})
++        response["chunks"] = [[round(t, 3), text] for t, text in shown]
++        return response
+ 
+     def versions(self):
+         return {p: self.active(p) for p in self.settings["prompts_active"]}
+--- stage-04/checks.py
++++ stage-05/checks.py
+@@ -5,6 +5,8 @@
+ - Every number in a help-center answer must appear in a cited section, and every number in a reply about billing
+   records must appear in the records the model was shown. This checks where a value came from, not whether the
+   answer is right: a reply that misreads a section can pass.
++- A streamed reply is checked one sentence at a time, against every retrieved section, before the sentence is shown
++  (citations only arrive at the end); the whole reply is then checked as above.
+ """
+ 
+ import json
+@@ -55,3 +57,8 @@
+ def check_values(answer, sources_text):
+     """Every number in a reply about the customer's records must appear in the records the model was shown."""
+     return ["unsupported_value"] if numbers(answer) - numbers(sources_text) else []
++
++
++def check_sentence(sentence, sections):
++    """For a streamed reply, before citations arrive: every number in the sentence must appear in a retrieved section."""
++    return ["unsupported_value"] if numbers(sentence) - numbers(" ".join(s["text"] for s in sections)) else []
+--- stage-04/llm.py
++++ stage-05/llm.py
+@@ -11,10 +11,12 @@
+         self.code = code
+ 
+ 
+-def chat(world, settings, *, model, messages, timeout=None):
++def chat(world, settings, *, model, messages, timeout=None, stream=False, on_chunk=None):
++    """`timeout` is what is left of the caller's deadline. With `stream`, `on_chunk` receives each piece of text as
++    it arrives."""
+     client = world.sdk(max_retries=settings["sdk_max_retries"])
+     try:
+-        result = client.create(model=model, messages=messages, timeout=timeout)
++        result = client.create(model=model, messages=messages, timeout=timeout, stream=stream, on_chunk=on_chunk)
+     except Exception as error:  # every provider or library failure becomes one type
+         raise LLMError(type(error).__name__) from error
+     return {"content": result["content"], "model": result["model"], "tokens_in": result["tokens_in"],
+--- stage-04/orchestration.py
++++ stage-05/orchestration.py
+@@ -11,6 +11,11 @@
+   answer is checked against every tool result of the run. A tool call that timed out is retried once.
+ 
+ Each model call goes through `llm.chat()`, wrapped in the handler's retry loop from stage 1.
++
++A chat request has one deadline (10 s). Every call gets what is left of it as its timeout, a retry is skipped when
++there's no time left for it, and running out raises DeadlineExceeded. The refund-status lookups run at the same time.
++The help-center reply streams: each sentence is checked before it is shown, and showing stops at the first sentence
++that fails (Article #19's third policy).
+ """
+ 
+ import hashlib
+@@ -18,15 +23,35 @@
+ from datetime import datetime, timezone
+ 
+ import llm
+-from checks import check_answer, check_values, parse_answer, parse_json
++from checks import check_answer, check_sentence, check_values, parse_answer, parse_json
+ from tools import ToolTimeout, describe_charge, dollars
+ 
++WITHHELD = "The rest of this answer was withheld because it couldn't be checked."
+ FIXED_DECLINE = "I couldn't find a reliable answer to that in the help center. Please contact support through live chat."
+ FIXED_HANDOVER = "I've passed your question to our support team, who will reply in this conversation."
+ FIXED_REQUESTED = ("I've asked our billing team to approve a refund of {amount} for {charge}. "
+                    "You'll see the result here once a person has approved it.")
+ FIXED_ALREADY_REQUESTED = "A refund for {charge} is already waiting for a person's approval."
+ FIXED_NO_DUPLICATE = "I couldn't find a duplicate charge on your account for that month. Our support team can look further."
++
++
++class DeadlineExceeded(Exception):
++    pass
++
++
++class Deadline:
++    def __init__(self, rt, seconds):
++        self.rt = rt
++        self.at = None if seconds is None else rt.now() + seconds
++
++    def left(self):
++        return float("inf") if self.at is None else self.at - self.rt.now()
++
++    def timeout(self, cap):
++        left = self.left()
++        if left <= 0:
++            raise DeadlineExceeded("deadline exceeded")
++        return min(cap, left)
+ 
+ 
+ def action_sha(action):
+@@ -45,81 +70,105 @@
+     def today(self):
+         return datetime.fromtimestamp(self.world.rt.now(), tz=timezone.utc).strftime("%Y-%m-%d")
+ 
+-    def call(self, role, versions, messages, trace):
++    def call(self, role, versions, messages, trace, deadline, **stream):
+         model = self.settings["models"][role]
+         trace.span("model_call", role=role, prompt=f"{role}/{versions[role]}", model=model)
+         trace.used(f"{role}/{versions[role]}", model)
+         system = {"role": "system", "content": self.prompts[f"{role}/{versions[role]}"]}
+-        result = self.call_with_retry(model=model, messages=[system, *messages])
++        result = self.call_with_retry(deadline, model=model, messages=[system, *messages], **stream)
+         trace.add_tokens(result["tokens_in"], result["tokens_out"])
+         return result
+ 
+-    def call_with_retry(self, **kwargs):
++    def call_with_retry(self, deadline, **kwargs):
+         retry = self.settings["handler_retry"]
+         for attempt in range(1, retry["attempts"] + 1):
+             try:
+-                return llm.chat(self.world, self.settings, timeout=self.settings["call_timeout_s"], **kwargs)
++                return llm.chat(self.world, self.settings, timeout=deadline.timeout(self.settings["call_timeout_s"]),
++                                **kwargs)
+             except llm.LLMError:
+-                if attempt == retry["attempts"]:
++                if attempt == retry["attempts"] or deadline.left() <= retry["backoff_s"]:
+                     raise
+                 self.world.rt.sleep(retry["backoff_s"])
+         raise AssertionError("unreachable")
+ 
+     # -- the route -------------------------------------------------------------------------------------------------
+-    def run(self, message, history, versions, user, trace):
++    def run(self, message, history, versions, user, trace, deadline_s=None, shown=None):
++        """`shown` collects (time, text) for every piece of the reply the customer has seen while it streamed."""
++        deadline = Deadline(self.world.rt, deadline_s)
++        shown = shown if shown is not None else []
+         result = self.call("router", versions, [{"role": "user", "content": f"Today is {self.today()}.\n"
+-                                                                            f"Message: {message}"}], trace)
++                                                                            f"Message: {message}"}], trace, deadline)
+         decision, problem = parse_json(result["content"], ["route"])
+         route = decision["route"] if decision else "handover"
+         trace.span("route", route=route, problem=problem)
+         if route == "help_center":
+-            return self.help_center(message, history, versions, trace)
++            return self.help_center(message, history, versions, trace, deadline, shown)
+         if route == "billing_duplicate" and user.get("customer"):
+-            return self.duplicate(message, decision.get("month"), versions, user, trace)
++            return self.duplicate(message, decision.get("month"), versions, user, trace, deadline)
+         if route == "billing_open" and user.get("customer"):
+-            return self.agent(message, versions, user, trace)
++            return self.agent(message, versions, user, trace, deadline)
+         return FIXED_HANDOVER, "handed_over", []
+ 
+     # -- help center -------------------------------------------------------------------------------------------------
+-    def help_center(self, message, history, versions, trace):
++    def help_center(self, message, history, versions, trace, deadline, shown):
+         trace.span("retrieve")
+-        sections = self.retrieval.query(message)
++        try:
++            sections = self.retrieval.query(message, timeout=deadline.timeout(self.settings["call_timeout_s"]))
++        except DeadlineExceeded:
++            raise
++        except Exception as error:  # the search service timed out or failed
++            raise DeadlineExceeded(type(error).__name__) from error
+         trace.set(index_version=self.retrieval.version(), retrieved=[s["id"] for s in sections])
+         context = "\n\n".join(f"[{s['id']}]\n{s['text']}" for s in sections) or "(no sections found)"
++        stopped = []
++
++        def on_chunk(sentence):
++            if stopped:
++                return
++            if check_sentence(sentence, sections):
++                stopped.append(sentence)
++                shown.append((self.world.rt.now(), WITHHELD))
++                return
++            shown.append((self.world.rt.now(), sentence))
++
+         result = self.call("drafter", versions, [*history, {"role": "user", "content":
+                                                             f"Question: {message}\n\nHelp-center sections:\n{context}"}],
+-                           trace)
++                           trace, deadline, stream=True, on_chunk=on_chunk)
+         trace.span("check")
+         parsed, problem = parse_answer(result["content"])
+         problems = [problem] if problem else check_answer(parsed, sections)
++        if stopped:
++            problems.append("sentence_withheld")
+         trace.span("decide", problems=problems)
+         if problems:
+             return FIXED_DECLINE, "declined", []
+         return parsed["answer"], "answered", parsed["citations"]
+ 
+     # -- duplicate charge: a fixed workflow --------------------------------------------------------------------------
+-    def duplicate(self, message, month, versions, user, trace):
++    def duplicate(self, message, month, versions, user, trace, deadline):
+         tools = self.tools.session(user)
+         trace.span("tool", tool="get_payments")
+         try:
+-            payments = tools.payments(month or "")
++            payments = tools.payments(month or "", timeout=deadline.timeout(self.settings["tool_timeout_s"]))
+             by_invoice = {}
+             for charge in payments:
+                 by_invoice.setdefault(charge["invoice"], []).append(charge)
+             duplicated = [c for group in by_invoice.values() if len(group) > 1 for c in group]
+             if not duplicated:
+                 return FIXED_NO_DUPLICATE, "answered", []
+-            statuses = {}
+-            for charge in duplicated:
+-                trace.span("tool", tool="get_refund_status")
+-                statuses[charge["id"]] = tools.refund_status(charge["id"])
++            trace.span("tool", tool="get_refund_status", parallel=len(duplicated))
++            timeout = deadline.timeout(self.settings["tool_timeout_s"])
++            found = self.world.rt.gather([lambda c=c: tools.refund_status(c["id"], timeout=timeout) for c in duplicated],
++                                         name="refund-status")
++            statuses = {c["id"]: s for c, s in zip(duplicated, found)}
+         except (ToolTimeout, ValueError) as error:
+             trace.span("decide", error=type(error).__name__)
+             return FIXED_HANDOVER, "handed_over", []
+         records = "\n".join(f"{describe_charge(c)} | refunded: {'yes' if statuses[c['id']]['refunded'] else 'no'}"
+                             for c in duplicated)
+         result = self.call("explainer", versions, [{"role": "user", "content":
+-                                                    f"Question: {message}\n\nBilling records:\n{records}"}], trace)
++                                                    f"Question: {message}\n\nBilling records:\n{records}"}], trace,
++                           deadline)
+         trace.span("check")
+         parsed, problem = parse_json(result["content"], ["answer"])
+         problems = [problem] if problem else check_values(parsed["answer"], records)
+@@ -147,12 +196,12 @@
+         return f"{answer} {FIXED_REQUESTED.format(amount=dollars(charge['amount_cents']), charge=charge['id'])}"
+ 
+     # -- another billing question: an agent loop -----------------------------------------------------------------------
+-    def agent(self, message, versions, user, trace):
++    def agent(self, message, versions, user, trace, deadline):
+         tools = self.tools.session(user)
+         messages = [{"role": "user", "content": f"Today is {self.today()}.\nQuestion: {message}"}]
+         seen = []
+         for _ in range(self.settings["max_agent_calls"]):
+-            result = self.call("agent", versions, messages, trace)
++            result = self.call("agent", versions, messages, trace, deadline)
+             step, problem = parse_json(result["content"], ["action"])
+             if problem:
+                 trace.span("decide", problems=[problem])
+@@ -165,19 +214,19 @@
+                     return FIXED_HANDOVER, "handed_over", []
+                 return step["answer"], "answered", []
+             trace.span("tool", tool=step.get("tool"))
+-            output = self.tool_with_retry(tools, step.get("tool"), step.get("args"))
++            output = self.tool_with_retry(tools, step.get("tool"), step.get("args"), deadline)
+             text = self.describe(output)
+             seen.append(text)
+             messages += [{"role": "assistant", "content": result["content"]}, {"role": "tool", "content": text}]
+         trace.span("decide", problems=["budget_exhausted"])
+         return FIXED_HANDOVER, "handed_over", []
+ 
+-    def tool_with_retry(self, tools, name, args):
++    def tool_with_retry(self, tools, name, args, deadline):
+         for attempt in range(1, self.settings["tool_retry_attempts"] + 1):
+             try:
+-                return tools.call(name, args)
++                return tools.call(name, args, timeout=deadline.timeout(self.settings["tool_timeout_s"]))
+             except ToolTimeout:
+-                if attempt == self.settings["tool_retry_attempts"]:
++                if attempt == self.settings["tool_retry_attempts"] or deadline.left() <= 0:
+                     return {"error": "timeout"}
+         return {"error": "timeout"}
+ 
+--- stage-04/retrieval.py
++++ stage-05/retrieval.py
+@@ -47,8 +47,9 @@
+         rows = sorted((s["id"], hashlib.sha256(s["text"].encode()).hexdigest()) for s in self.world.search.sections(INDEX))
+         return "idx-" + hashlib.sha256(json.dumps(rows).encode()).hexdigest()[:12]
+ 
+-    def query(self, text):
+-        return self.world.search.query(INDEX, text, k=self.settings["k"], min_score=self.settings["min_score"])
++    def query(self, text, timeout=None):
++        return self.world.search.query(INDEX, text, k=self.settings["k"], min_score=self.settings["min_score"],
++                                       timeout=timeout)
+ 
+     def add_article(self, article, tags):
+         self.world.search.add(INDEX, {"id": f"kb#{article['id']}",
+--- stage-04/settings.json
++++ stage-05/settings.json
+@@ -39,5 +39,6 @@
+   "tool_timeout_s": 30,
+   "tool_retry_attempts": 2,
+   "auto_refund_limit_cents": 0,
+-  "refund_timeout_s": 30
++  "refund_timeout_s": 30,
++  "chat_deadline_s": 10
+ }

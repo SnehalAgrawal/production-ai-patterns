@@ -1,0 +1,83 @@
+"""Tools: the one place that authorizes tool calls and reaches the billing system.
+
+- The customer always comes from the session, never from the model's arguments: a tool refuses any argument it
+  doesn't declare, including `customer`.
+- A charge id is accepted only if this run already saw it in the customer's own payments (argument provenance).
+- Every tool is read-only at this stage.
+- Billing records are formatted as text for the model, with amounts in dollars, so that the checks can compare the
+  reply with exactly what the model was shown.
+"""
+
+import re
+
+SCHEMAS = {"get_payments": {"month"}, "get_refund_status": {"charge_id"}}
+MONTH = re.compile(r"^\d{4}-\d{2}$")
+
+
+class ToolTimeout(Exception):
+    pass
+
+
+def dollars(cents):
+    return f"${cents / 100:.2f}"
+
+
+def describe_charge(charge):
+    return (f"{charge['id']} | invoice {charge['invoice']} | {dollars(charge['amount_cents'])} | {charge['date']} | "
+            f"{charge['status']}")
+
+
+class Tools:
+    def __init__(self, world, settings):
+        self.world = world
+        self.timeout = settings["tool_timeout_s"]
+
+    def session(self, user):
+        return ToolSession(self, user)
+
+
+class ToolSession:
+    """The tools as one run sees them: bound to the session's customer, remembering what the run has seen."""
+
+    def __init__(self, tools, user):
+        self.tools = tools
+        self.customer = user["customer"]
+        self.seen_charges = {}
+
+    def call(self, name, args, timeout=None):
+        if name not in SCHEMAS:
+            return {"error": "unknown_tool"}
+        if not isinstance(args, dict):
+            return {"error": "invalid_arguments"}
+        unknown = sorted(set(args) - SCHEMAS[name])
+        if unknown:
+            return {"error": "unknown_arguments", "arguments": unknown}
+        if set(args) != SCHEMAS[name]:
+            return {"error": "missing_arguments"}
+        try:
+            if name == "get_payments":
+                return {"payments": self.payments(args["month"], timeout)}
+            return self.refund_status(args["charge_id"], timeout)
+        except ValueError as error:
+            return {"error": str(error)}
+
+    def payments(self, month, timeout=None):
+        if not isinstance(month, str) or not MONTH.match(month):
+            raise ValueError("invalid_month")
+        try:
+            rows = self.tools.world.billing.payments(self.customer, month,
+                                                     timeout=timeout if timeout is not None else self.tools.timeout)
+        except Exception as error:
+            raise ToolTimeout(type(error).__name__) from error
+        for row in rows:
+            self.seen_charges[row["id"]] = row
+        return rows
+
+    def refund_status(self, charge_id, timeout=None):
+        if charge_id not in self.seen_charges:
+            raise ValueError("charge_not_seen_in_this_run")
+        try:
+            return self.tools.world.billing.refund_status(charge_id,
+                                                          timeout=timeout if timeout is not None else self.tools.timeout)
+        except Exception as error:
+            raise ToolTimeout(type(error).__name__) from error

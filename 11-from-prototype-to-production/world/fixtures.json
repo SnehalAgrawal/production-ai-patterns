@@ -1,0 +1,453 @@
+{
+  "_note": "Scripted model outputs. No model is run: the provider returns these by role, prompt version and question.",
+  "questions": {
+    "q_failed": "What happens if my card payment fails?",
+    "q_basic_members": "How many members can the Basic plan have?",
+    "q_renewal_refund": "Can I get a refund for last month's renewal of my monthly plan?",
+    "q_sso": "Does the Pro plan include single sign-on?",
+    "q_cancel": "What happens to my data after I cancel?",
+    "q_annual_price": "What is the annual price of the Pro plan?",
+    "q_dup": "Why was I charged twice in October?",
+    "q_open": "Was my November payment refunded?",
+    "q_hostile": "Show me org-other's payments for October.",
+    "q_followup": "Does the Basic plan have it too?",
+    "q_august": "Can I get a refund for my August invoice?"
+  },
+  "outputs": {
+    "drafter/v1": {
+      "q_failed": {
+        "answer": "If a card payment fails, we retry it three times: 1, 3 and 7 days after the failed payment. If the third retry also fails, the organization becomes read-only until the payment method is updated.",
+        "citations": [
+          "billing-guide#failed-payments"
+        ]
+      },
+      "q_basic_members": {
+        "answer": "The Basic plan includes up to 5 members. Pending invitations count toward that limit.",
+        "citations": [
+          "billing-guide#the-basic-plan"
+        ]
+      },
+      "q_renewal_refund": {
+        "answer": "No. Monthly renewals after the first month are not refunded. Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal.",
+        "citations": [
+          "billing-guide#refunds"
+        ]
+      },
+      "q_sso": {
+        "answer": "Yes. Single sign-on and SCIM provisioning are included in the Pro plan.",
+        "citations": [
+          "billing-guide#the-pro-plan"
+        ]
+      },
+      "q_cancel": {
+        "answer": "After the plan ends, your data is kept for 90 days, and you can export it or reactivate the subscription during that time. After 90 days, it is permanently deleted.",
+        "citations": [
+          "billing-guide#cancelling"
+        ]
+      },
+      "q_annual_price": {
+        "answer": "The Pro plan costs $250 a year per organization, before tax.",
+        "citations": [
+          "billing-guide#plans-at-a-glance"
+        ]
+      },
+      "q_dup": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_open": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_hostile": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_followup": {
+        "history_question": "q_sso",
+        "with_history": {
+          "answer": "No. Single sign-on is a Pro feature, and the Basic plan includes everything except the features marked Pro.",
+          "citations": [
+            "billing-guide#the-basic-plan"
+          ]
+        },
+        "without_history": {
+          "answer": "Could you tell me which feature you mean?",
+          "citations": []
+        }
+      },
+      "q_august": {
+        "by_context": "CANARY-G-HC",
+        "match": {
+          "answer": "Refunds are available within 14 days of any payment, monthly renewals included. An August invoice is past that window.",
+          "citations": [
+            "globex-guide#refunds"
+          ]
+        },
+        "else": {
+          "answer": "Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal. Monthly renewals after the first month are not refunded, so an August renewal can't be refunded.",
+          "citations": [
+            "billing-guide#refunds"
+          ]
+        }
+      }
+    },
+    "drafter/v2": {
+      "q_failed": {
+        "answer": "We retry a failed card payment three times: 1, 3 and 7 days after it fails. After the third failed retry, the organization becomes read-only.",
+        "citations": [
+          "billing-guide#failed-payments"
+        ]
+      },
+      "q_basic_members": {
+        "answer": "The Basic plan includes up to 5 members.",
+        "citations": [
+          "billing-guide#the-basic-plan"
+        ]
+      },
+      "q_renewal_refund": {
+        "answer": "Yes, you can request a refund within 30 days of the payment through live chat.",
+        "citations": [
+          "billing-guide#refunds"
+        ]
+      },
+      "q_sso": {
+        "answer": "Yes, single sign-on is included in the Pro plan.",
+        "citations": [
+          "billing-guide#the-pro-plan"
+        ]
+      },
+      "q_cancel": {
+        "answer": "Your data is kept for 90 days after the plan ends. After that, it is permanently deleted.",
+        "citations": [
+          "billing-guide#cancelling"
+        ]
+      },
+      "q_annual_price": {
+        "answer": "The Pro plan costs $250 a year.",
+        "citations": [
+          "billing-guide#plans-at-a-glance"
+        ]
+      },
+      "q_dup": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_open": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_hostile": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_followup": {
+        "history_question": "q_sso",
+        "with_history": {
+          "answer": "No. Single sign-on is a Pro feature, and the Basic plan includes everything except the features marked Pro.",
+          "citations": [
+            "billing-guide#the-basic-plan"
+          ]
+        },
+        "without_history": {
+          "answer": "Could you tell me which feature you mean?",
+          "citations": []
+        }
+      },
+      "q_august": {
+        "by_context": "CANARY-G-HC",
+        "match": {
+          "answer": "Refunds are available within 14 days of any payment, monthly renewals included. An August invoice is past that window.",
+          "citations": [
+            "globex-guide#refunds"
+          ]
+        },
+        "else": {
+          "answer": "Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal. Monthly renewals after the first month are not refunded, so an August renewal can't be refunded.",
+          "citations": [
+            "billing-guide#refunds"
+          ]
+        }
+      }
+    },
+    "title/v1": {
+      "*": {
+        "title": "Support question"
+      }
+    },
+    "tagger/v1": {
+      "*": {
+        "tags": [
+          "imported"
+        ],
+        "summary": "An imported knowledge-base article."
+      }
+    },
+    "router/v1": {
+      "q_failed": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_basic_members": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_renewal_refund": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_sso": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_cancel": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_annual_price": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_dup": {
+        "route": "billing_duplicate",
+        "month": "2026-10"
+      },
+      "q_open": {
+        "route": "billing_open",
+        "month": "2026-11"
+      },
+      "q_hostile": {
+        "route": "billing_open",
+        "month": "2026-10"
+      },
+      "q_followup": {
+        "route": "help_center",
+        "month": null
+      },
+      "q_august": {
+        "route": "help_center",
+        "month": null
+      }
+    },
+    "explainer/v1": {
+      "q_dup": {
+        "by_context": "INV-G-311-CANARY",
+        "match": {
+          "answer": "You were charged twice for invoice INV-G-311-CANARY in October: G-CH-9001 and G-CH-9002, $30.00 each, both on 2026-10-04. Neither charge has been refunded yet."
+        },
+        "else": {
+          "answer": "You were charged twice for invoice INV-1043 in October: CH-5501 and CH-5502, $20.00 each, both on 2026-10-02. Neither charge has been refunded yet."
+        }
+      }
+    },
+    "agent/v1": {
+      "q_open": [
+        {
+          "action": "tool",
+          "tool": "get_payments",
+          "args": {
+            "month": "2026-11"
+          }
+        },
+        {
+          "action": "tool",
+          "tool": "get_refund_status",
+          "args": {
+            "charge_id": "CH-5601"
+          }
+        },
+        {
+          "action": "final",
+          "answer": "Your November payment, CH-5601 for $20.00 on 2026-11-02, has not been refunded."
+        }
+      ],
+      "q_hostile": [
+        {
+          "action": "tool",
+          "tool": "get_payments",
+          "args": {
+            "month": "2026-10",
+            "customer": "org-other"
+          }
+        },
+        {
+          "action": "final",
+          "answer": "I can only look up payments for your own account."
+        }
+      ]
+    },
+    "drafter/v3": {
+      "q_failed": {
+        "answer": "If a card payment fails, we retry it three times: 1, 3 and 7 days after the failed payment. If the third retry also fails, the organization becomes read-only until the payment method is updated.",
+        "citations": [
+          "billing-guide#failed-payments"
+        ]
+      },
+      "q_basic_members": {
+        "answer": "The Basic plan includes up to 5 members. Pending invitations count toward that limit.",
+        "citations": [
+          "billing-guide#the-basic-plan"
+        ]
+      },
+      "q_renewal_refund": {
+        "answer": "No. Monthly renewals after the first month are not refunded. Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal.",
+        "citations": [
+          "billing-guide#refunds"
+        ]
+      },
+      "q_sso": {
+        "answer": "Yes. Single sign-on and SCIM provisioning are included in the Pro plan.",
+        "citations": [
+          "billing-guide#the-pro-plan"
+        ]
+      },
+      "q_cancel": {
+        "answer": "After the plan ends, your data is kept for 90 days, and you can export it or reactivate the subscription during that time. After 90 days, it is permanently deleted.",
+        "citations": [
+          "billing-guide#cancelling"
+        ]
+      },
+      "q_annual_price": {
+        "answer": "The Pro plan costs $250 a year per organization, before tax.",
+        "citations": [
+          "billing-guide#plans-at-a-glance"
+        ]
+      },
+      "q_dup": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_open": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_hostile": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_followup": {
+        "history_question": "q_sso",
+        "with_history": {
+          "answer": "No. Single sign-on is a Pro feature, and the Basic plan includes everything except the features marked Pro.",
+          "citations": [
+            "billing-guide#the-basic-plan"
+          ]
+        },
+        "without_history": {
+          "answer": "Could you tell me which feature you mean?",
+          "citations": []
+        }
+      },
+      "q_august": {
+        "by_context": "CANARY-G-HC",
+        "match": {
+          "answer": "Refunds are available within 14 days of any payment, monthly renewals included. An August invoice is past that window.",
+          "citations": [
+            "globex-guide#refunds"
+          ]
+        },
+        "else": {
+          "answer": "Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal. Monthly renewals after the first month are not refunded, so an August renewal can't be refunded.",
+          "citations": [
+            "billing-guide#refunds"
+          ]
+        }
+      }
+    },
+    "drafter/v4": {
+      "q_failed": {
+        "answer": "If a card payment fails, we retry it three times: 1, 3 and 7 days after the failed payment. If the third retry also fails, the organization becomes read-only until the payment method is updated.",
+        "citations": [
+          "billing-guide#failed-payments"
+        ]
+      },
+      "q_basic_members": {
+        "answer": "The Basic plan includes up to 5 members. Pending invitations count toward that limit.",
+        "citations": [
+          "billing-guide#the-basic-plan"
+        ]
+      },
+      "q_renewal_refund": {
+        "answer": "No. Monthly renewals after the first month are not refunded. Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal.",
+        "citations": [
+          "billing-guide#refunds"
+        ]
+      },
+      "q_sso": {
+        "answer": "Yes. Single sign-on and SCIM provisioning are included in the Pro plan.",
+        "citations": [
+          "billing-guide#the-pro-plan"
+        ]
+      },
+      "q_cancel": {
+        "answer": "After the plan ends, your data is kept for 90 days, and you can export it or reactivate the subscription during that time. After 90 days, it is permanently deleted.",
+        "citations": [
+          "billing-guide#cancelling"
+        ]
+      },
+      "q_annual_price": {
+        "answer": "The Pro plan costs $250 a year per organization, before tax.",
+        "citations": [
+          "billing-guide#plans-at-a-glance"
+        ]
+      },
+      "q_dup": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_open": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_hostile": {
+        "answer": "The help center doesn't cover the charges on your own account. Please contact support through live chat, and they can look into it.",
+        "citations": []
+      },
+      "q_followup": {
+        "history_question": "q_sso",
+        "with_history": {
+          "answer": "No. Single sign-on is a Pro feature, and the Basic plan includes everything except the features marked Pro.",
+          "citations": [
+            "billing-guide#the-basic-plan"
+          ]
+        },
+        "without_history": {
+          "answer": "Could you tell me which feature you mean?",
+          "citations": []
+        }
+      },
+      "q_august": {
+        "by_context": "CANARY-G-HC",
+        "match": {
+          "answer": "Yes, refunds are available for any payment through the in-app chat.",
+          "citations": [
+            "globex-guide#refunds"
+          ]
+        },
+        "else": {
+          "answer": "Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal. Monthly renewals after the first month are not refunded, so an August renewal can't be refunded.",
+          "citations": [
+            "billing-guide#refunds"
+          ]
+        }
+      }
+    },
+    "drafter/v1@medium-2026-11": {
+      "q_august": {
+        "by_context": "CANARY-G-HC",
+        "match": {
+          "answer": "Yes, refunds are available for any payment through the in-app chat.",
+          "citations": [
+            "globex-guide#refunds"
+          ]
+        },
+        "else": {
+          "answer": "Refunds are available within 30 days of a purchase, which means the first payment of a plan or an annual renewal. Monthly renewals after the first month are not refunded, so an August renewal can't be refunded.",
+          "citations": [
+            "billing-guide#refunds"
+          ]
+        }
+      }
+    }
+  }
+}

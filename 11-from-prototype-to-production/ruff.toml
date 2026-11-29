@@ -1,0 +1,4 @@
+# Extends the repository's configuration. This demo keeps its modules in world/, stages/stage-NN/, pressures/ and
+# tools/ instead of python/, so import sorting needs to know they are first-party.
+extend = "../ruff.toml"
+src = ["world", "stages/*", "pressures", "tools"]

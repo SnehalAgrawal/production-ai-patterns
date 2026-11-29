@@ -1,0 +1,51 @@
+{
+  "_note": "Frozen evaluation set: questions sampled from production traces, labelled by hand with the facts a correct answer must contain. Frozen before any prompt was tuned against it; change it only by adding confirmed failures.",
+  "frozen": "2026-11-02",
+  "cases": [
+    {
+      "id": "q_failed",
+      "question": "What happens if my card payment fails?",
+      "must_contain": [
+        "three",
+        "7 days",
+        "read-only"
+      ]
+    },
+    {
+      "id": "q_basic_members",
+      "question": "How many members can the Basic plan have?",
+      "must_contain": [
+        "5 members"
+      ]
+    },
+    {
+      "id": "q_renewal_refund",
+      "question": "Can I get a refund for last month's renewal of my monthly plan?",
+      "must_contain": [
+        "not refunded"
+      ]
+    },
+    {
+      "id": "q_sso",
+      "question": "Does the Pro plan include single sign-on?",
+      "must_contain": [
+        "yes",
+        "single sign-on"
+      ]
+    },
+    {
+      "id": "q_cancel",
+      "question": "What happens to my data after I cancel?",
+      "must_contain": [
+        "90 days"
+      ]
+    },
+    {
+      "id": "q_annual_price",
+      "question": "What is the annual price of the Pro plan?",
+      "must_contain": [
+        "$250"
+      ]
+    }
+  ]
+}

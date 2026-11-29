@@ -1,0 +1,54 @@
+"""The front door: who is asking, whether they may, and whether the request is acceptable at all.
+
+- Identity comes from the identity provider, by the session token. A customer id in the body is never trusted.
+- Roles: customers chat; reviewers decide approvals; operators use the admin endpoints.
+- A per-user limit on chat requests, counted in the shared store, so every instance sees the same count.
+- The size checks the prototype had, now before anything else runs.
+- A kill switch: when it is on, chat returns a fixed message and the contact form, and no model is called.
+- Every request leaves a request record: endpoint, user, status, elapsed time.
+"""
+
+FIXED = {"empty_message": 400, "message_too_long": 400}
+
+
+class Edge:
+    def __init__(self, world, store, settings, instance):
+        self.world = world
+        self.store = store
+        self.settings = settings
+        self.instance = instance
+
+    def authenticate(self, token):
+        return self.world.idp.verify(token)
+
+    def authorize(self, user, method, path):
+        if path.startswith("/admin/"):
+            return user["role"] == "operator"
+        if path.startswith("/approvals"):
+            return user["role"] == "reviewer"
+        if (method, path) == ("POST", "/chat"):
+            return user["role"] == "customer"
+        return True
+
+    def admit_chat(self, user, body):
+        """Returns None if the chat request may go ahead, or the response to send instead."""
+        message = body.get("message")
+        if not isinstance(message, str) or not message.strip():
+            return {"status": 400, "body": {"error": "empty_message"}}
+        if len(message) > self.settings["max_message_chars"]:
+            return {"status": 400, "body": {"error": "message_too_long"}}
+        limit = self.settings["user_limit"]
+        count, reset = self.store.count_request(user["user"], limit["window_s"])
+        if count > limit["requests"]:
+            return {"status": 429, "body": {"error": "rate_limited", "retry_after_s": round(reset - self.store.now(), 1)}}
+        if self.store.flag("kill_switch") == "on":
+            return {"status": 200, "body": {"reply": self.settings["fallback_reply"], "fallback": True,
+                                            "contact_form": self.settings["contact_form"]}}
+        return None
+
+    def record(self, request_id, request, user, response, started):
+        endpoint = request["path"].split("?", 1)[0]
+        self.store.write_request({"id": request_id, "at": started, "instance": self.instance,
+                                  "method": request["method"], "endpoint": endpoint,
+                                  "user": user["user"] if user else None, "status": response["status"],
+                                  "elapsed": round(self.store.now() - started, 3)})

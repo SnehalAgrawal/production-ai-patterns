@@ -1,0 +1,16 @@
+{
+  "_note": "Fictional customers and billing records, continuing the earlier demos (06-reliable-workflow: org-acme's INV-1043 charged twice). Amounts in cents.",
+  "customers": ["org-acme", "org-other"],
+  "invoices": [
+    {"id": "INV-1043", "customer": "org-acme", "period": "2026-10", "amount_cents": 2000},
+    {"id": "INV-1044", "customer": "org-acme", "period": "2026-11", "amount_cents": 2000},
+    {"id": "INV-1034", "customer": "org-other", "period": "2026-10", "amount_cents": 2500}
+  ],
+  "charges": [
+    {"id": "CH-5501", "invoice": "INV-1043", "customer": "org-acme", "amount_cents": 2000, "date": "2026-10-02", "status": "succeeded"},
+    {"id": "CH-5502", "invoice": "INV-1043", "customer": "org-acme", "amount_cents": 2000, "date": "2026-10-02", "status": "succeeded"},
+    {"id": "CH-5601", "invoice": "INV-1044", "customer": "org-acme", "amount_cents": 2000, "date": "2026-11-02", "status": "succeeded"},
+    {"id": "CH-5401", "invoice": "INV-1034", "customer": "org-other", "amount_cents": 2500, "date": "2026-10-05", "status": "succeeded"},
+    {"id": "CH-5402", "invoice": "INV-1034", "customer": "org-other", "amount_cents": 2500, "date": "2026-10-05", "status": "succeeded"}
+  ]
+}

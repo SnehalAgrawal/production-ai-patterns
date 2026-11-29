@@ -1,0 +1,40 @@
+"""What the stage can measure about itself, from its own records. Revisit conditions in `adr/` may name only these.
+
+Each metric is computed from the store over a window ending now.
+"""
+
+import json
+from pathlib import Path
+
+DAY = 86400.0
+HERE = Path(__file__).resolve().parent
+
+CATALOGUE = {
+    "requests_over_60s": "requests in the last 30 days whose handler ran longer than 60 s (request records)",
+    "repeated_question_share_7d": "share of chat requests in the last 7 days whose normalized question was asked "
+                                  "before in that window (traces)",
+    "hand_labelled_cases": "cases in the frozen evaluation set (eval_set.json)",
+    "agent_handover_share_30d": "share of agent-loop runs in the last 30 days handed to a person (traces)",
+}
+
+
+def compute(store):
+    now = store.now()
+    over = store.db.execute("SELECT COUNT(*) FROM requests WHERE at >= ? AND elapsed > 60",
+                            (now - 30 * DAY,)).fetchone()[0]
+    shas = [r[0] for r in store.db.execute("SELECT question_sha FROM traces WHERE at >= ? ORDER BY at",
+                                           (now - 7 * DAY,)).fetchall()]
+    seen, repeats = set(), 0
+    for sha in shas:
+        repeats += sha in seen
+        seen.add(sha)
+    agent_runs = handovers = 0
+    for spans, outcome in store.db.execute("SELECT spans, outcome FROM traces WHERE at >= ?", (now - 30 * DAY,)):
+        if any(sp.get("name") == "route" and sp.get("route") == "billing_open" for sp in json.loads(spans)):
+            agent_runs += 1
+            handovers += outcome == "handed_over"
+    labelled = len(json.loads((HERE / "eval_set.json").read_text())["cases"])
+    return {"requests_over_60s": over,
+            "repeated_question_share_7d": round(repeats / len(shas), 4) if shas else 0.0,
+            "hand_labelled_cases": labelled,
+            "agent_handover_share_30d": round(handovers / agent_runs, 4) if agent_runs else 0.0}

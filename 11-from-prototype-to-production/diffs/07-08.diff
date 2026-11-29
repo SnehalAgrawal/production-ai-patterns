@@ -1,0 +1,583 @@
+--- stage-07/adr/0001-D1-queue-and-workers.md
++++ stage-08/adr/0001-D1-queue-and-workers.md
+@@ -1,6 +1,6 @@
+ # ADR-0001-D1: Not yet: a queue and workers
+ 
+-Status: deferred
++Status: superseded by ADR-0008
+ Stage: 1
+ Revisit-check: requests_over_60s > 0
+ Guards: jobs.py, worker.py
+--- stage-07/adr/0004-D1-durable-workflow-engine.md
++++ stage-08/adr/0004-D1-durable-workflow-engine.md
+@@ -19,6 +19,9 @@
+ No deterministic-code rules or workflow versioning to learn. A wait that outlives a deploy, or a sequence of
+ timers, would have nowhere good to live.
+ 
++Reaffirmed at stage 8: the import has many steps, but each is one model call of about ten seconds. Many steps are
++not the same as long waits; the queue holds them.
++
+ ## Revisit when
+ 
+ Approvals routinely wait overnight or for days: the 95th percentile of approval waits passes 8 hours.
+--- /dev/null
++++ stage-08/adr/0008-A1-background-path.md
+@@ -0,0 +1,24 @@
++# ADR-0008-A1: A background path for work that outlives a request
++
++Status: accepted
++Stage: 8
++
++## Context
++
++An import of 120 articles is 120 model calls of about ten seconds each. Inside the upload request, it ran into the
++provider's per-minute limit: most articles failed, and chat turns in the same minutes were degraded. Nothing
++recorded how far the import got.
++
++## Decision
++
++- An import is a job: a row with its progress, and one message per article in a queue in the shared store.
++- Workers lease messages for 60 s (sized from the slowest normal article, about ten seconds, with room to spare),
++  complete them with the lease token, retry failures after a backoff, and dead-letter a message after 3 attempts.
++  GET /admin/imports/{id} shows progress and dead letters; someone has to watch them.
++- Delivery is at least once. The index takes an article by its id, so a second delivery replaces rather than adds.
++
++## Consequences
++
++A worker is a second deployable to run. A duplicate delivery is still a paid model call. The queue deferral
++(ADR-0001-D1) is superseded; its condition, a request running longer than 60 s, is not what showed the pressure:
++the upload failed fast instead of running long.
+--- /dev/null
++++ stage-08/adr/0008-A2-release-gate-in-the-background.md
+@@ -0,0 +1,24 @@
++# ADR-0008-A2: The release gate is background work too
++
++Status: accepted
++Stage: 8
++
++## Context
++
++The release gate runs the evaluation set twice (current and candidate), through the same orchestration customers
++get: a router call and a drafter call per case. Since stage 3 that is more model calls than the provider's
++per-minute limit allows, so the gate's own later calls failed, and the gate counted them as wrong answers. Run inside
++the release request, it also competed with chat for the interactive limit, and customers asking in the same minute
++got errors.
++
++## Decision
++
++- A case whose run produced no model answer is "not evaluated", never "wrong"; a gate with any such case refuses as
++  incomplete and lists them (a fix carried back to stage 2's evaluator).
++- A release request returns 202. The gate runs in the background, through the bulk lane (ADR-0008: background calls
++  that use the interactive limits go there), and finishes the release as active or refused.
++
++## Consequences
++
++A release takes minutes, not seconds, and its outcome is read from the release record. The gate runs in the process
++that received the request: a restart loses a gate in progress, and the release must be requested again.
+--- /dev/null
++++ stage-08/adr/0008-bulk-lane.md
+@@ -0,0 +1,28 @@
++# ADR-0008: Bulk model work gets its own lane and token quota
++
++Status: accepted
++Stage: 8
++Revisit-check: bulk_backlog_age_p95_min > 60 or chat_bulk_overlap_minutes == 0
++Supersedes: ADR-0001-D1
++
++## Context
++
++Help-center imports call the same provider account as chat. The account's request and token limits are set per
++organization and project, not per key, so a second API key doesn't add to them. A large import can use enough of
++them that chat requests are rate limited.
++
++## Decision
++
++We will send all background model calls that use the interactive limits through the gateway with priority "bulk"
++and a fixed share of them. Chat keeps the rest. Bulk work that exceeds its share waits in the queue. The nightly
++ticket drafts go to the provider's batch API instead.
++
++## Consequences
++
++Large imports take longer, and the import page shows an honest estimate. Chat no longer competes with imports. The
++share is a number with an owner. Workers wait on the gateway's limiter instead of retrying into 429s.
++
++## Revisit when
++
++Imports outgrow their share, so that the part nobody is watching should move to the batch API too; or chat and
++imports stop overlapping in time.
+--- stage-07/app.py
++++ stage-08/app.py
+@@ -1,4 +1,8 @@
+-"""Stage 7: an outage at the provider. Stage 6, with retries only in `llm.chat()`, a circuit breaker, and degraded
++"""Stage 8: a bulk import. Stage 7, with a background path: POST /admin/imports returns 202 with a job id at once;
++the articles are queued as messages, and a worker (started by start()) tags and indexes them in the gateway's bulk
++lane. GET /admin/imports/{id} shows the job's progress and dead letters.
++
++From stage 7: an outage at the provider. Stage 6, with retries only in `llm.chat()`, a circuit breaker, and degraded
+ modes. A degraded reply is marked as such and lists the help-center sections it found.
+ 
+ The recovery wave (PROTOCOL-ADDENDUM-2.md): when the provider comes back, the edge admits chat turns to the model at a
+@@ -32,11 +36,13 @@
+ import metrics
+ from edge import Edge
+ from evals import Evaluator
++from jobs import Queue
+ from orchestration import DeadlineExceeded, Orchestrator
+ from records import Trace
+ from retrieval import Retrieval
+ from store import Store
+ from tools import RefundRejected, RefundUnknown, Tools, execute_refund
++from worker import Worker
+ 
+ HERE = Path(__file__).resolve().parent
+ EVAL_USER = {"user": "evaluation", "customer": None, "role": "operator"}
+@@ -81,9 +87,10 @@
+         self.tools = Tools(world, self.settings)
+         self.orchestrator = Orchestrator(self)
+         self.evaluator = Evaluator(self.evaluate_answer)
++        self.queue = Queue(self.store, self.settings)
+ 
+     def start(self):
+-        pass
++        Worker(self, f"worker-{self.instance}").start()
+ 
+     def active(self, prompt):
+         return self.store.flag(f"prompt:{prompt}") or self.settings["prompts_active"][prompt]
+@@ -132,9 +139,19 @@
+         if method == "POST" and path.startswith("/approvals/"):
+             return self.decide(path.split("/")[2], body, user)
+         if (method, path) == ("POST", "/admin/releases"):
+-            return self.release(body)
++            return self.release(body, user)
++        if method == "GET" and path.startswith("/admin/releases/"):
++            release = self.store.release(path.rsplit("/", 1)[1])
++            return respond(200, release) if release else respond(404, {"error": "not_found"})
+         if (method, path) == ("POST", "/admin/imports"):
+-            return self.import_articles(body)
++            articles = list(body.get("articles") or [])
++            if not articles:
++                return respond(400, {"error": "no_articles"})
++            job_id = self.queue.submit("import", articles, user["user"])
++            return respond(202, {"job_id": job_id, "articles": len(articles)})
++        if method == "GET" and path.startswith("/admin/imports/"):
++            job = self.queue.job(path.rsplit("/", 1)[1])
++            return respond(200, job) if job else respond(404, {"error": "not_found"})
+         return respond(404, {"error": "not_found"})
+ 
+     # -- chat ----------------------------------------------------------------------------------------------------------
+@@ -190,7 +207,7 @@
+     def evaluate_answer(self, message, versions):
+         try:
+             reply, outcome, _ = self.orchestrator.run(message, [], versions, EVAL_USER, NullTrace(), feature="evaluation",
+-                                         workload="evaluation")
++                                         workload="bulk")
+         except llm.LLMError:
+             return None
+         # A reply the model didn't write (an error, a degraded or held reply) says nothing about the candidate.
+@@ -240,39 +257,24 @@
+         return respond(200, {"state": "executed", "result": result})
+ 
+     # -- admin -----------------------------------------------------------------------------------------------------------
+-    def release(self, body):
++    def release(self, body, user):
++        """Since stage 8 the gate is background work: it needs more model calls than one request can make in a
++        minute of the provider's limit. The request returns 202; the gate runs in the bulk lane and finishes the
++        release as active or refused (GET /admin/releases/{id}). It runs in this process, so a restart would lose a
++        gate in progress: the release would stay "evaluating", and must be requested again."""
+         prompt, version = body.get("prompt"), body.get("version")
+         if f"{prompt}/{version}" not in self.prompts:
+             return respond(400, {"error": "unknown_prompt_version"})
++        release_id = self.store.create_release({"prompt": prompt, "version": version}, user["user"])
++        self.world.rt.spawn(self.run_gate, release_id, prompt, version, name=f"gate {release_id}")
++        return respond(202, {"release_id": release_id, "state": "evaluating"})
++
++    def run_gate(self, release_id, prompt, version):
+         current = self.versions()
+         gate = self.evaluator.gate(current, dict(current, **{prompt: version}))
+         if gate["regressions"] or gate["not_evaluated"]:
+-            error = "evaluation_regression" if gate["regressions"] else "evaluation_incomplete"
+-            return respond(409, {"error": error, "gate": gate, "active": current})
++            gate["error"] = "evaluation_regression" if gate["regressions"] else "evaluation_incomplete"
++            self.store.finish_release(release_id, "refused", gate)
++            return
+         self.store.set_flag(f"prompt:{prompt}", version)
+-        return respond(200, {"active": self.versions(), "gate": gate})
+-
+-    def import_articles(self, body):
+-        articles = list(body.get("articles") or [])
+-        results = {"imported": 0, "failed": 0}
+-
+-        def work():
+-            while articles:
+-                article = articles.pop(0)
+-                messages = [{"role": "system", "content": self.prompts[f"tagger/{self.active('tagger')}"]},
+-                            {"role": "user", "content": f"Article {article['id']}: {article['title']}\n{article['text']}"}]
+-                try:
+-                    result = llm.chat(self.world, self.settings, model=self.settings["models"]["tagger"],
+-                                      messages=messages, timeout=self.settings["call_timeout_s"],
+-                                      tags={"feature": "import", "step": "tagger", "workload": "import",
+-                                            "prompt_version": f"tagger/{self.active('tagger')}"},
+-                                      ledger=self.store.write_ledger, admission=self.store)
+-                    tags = json.loads(result["content"]).get("tags", [])
+-                except (llm.LLMError, ValueError):
+-                    results["failed"] += 1
+-                    continue
+-                self.retrieval.add_article(article, tags)
+-                results["imported"] += 1
+-
+-        self.world.rt.gather([work] * self.settings["import_parallel"], name="import")
+-        return respond(200, results)
++        self.store.finish_release(release_id, "active", gate)
+--- /dev/null
++++ stage-08/jobs.py
+@@ -0,0 +1,95 @@
++"""The queue of the background path, in the shared store.
++
++- A job (an import) is one row with its progress; each unit of work (one article) is a message.
++- A worker leases a message for `lease_s` seconds with a fresh lease token. If the lease expires before the worker
++  completes it, the message can be leased again: delivery is at least once, so every consumer must make a second
++  delivery harmless.
++- Completing or failing a message needs the current lease token: a worker that outlived its lease is refused.
++- A failed message is retried after a backoff, up to `max_attempts`, then dead-lettered. Someone has to watch the
++  dead letters (GET /admin/imports/{id} shows them).
++- Each lease and each completion is one short transaction.
++"""
++
++import json
++
++
++class Queue:
++    def __init__(self, store, settings):
++        self.store = store
++        self.settings = settings["jobs"]
++
++    def submit(self, kind, payloads, submitted_by):
++        job_id = self.store.next_id("job")
++        now = self.store.now()
++        rows = [("INSERT INTO jobs VALUES (?, ?, 'queued', ?, 0, 0, ?, NULL, ?)",
++                 (job_id, kind, len(payloads), now, submitted_by))]
++        for i, payload in enumerate(payloads, start=1):
++            rows.append(("INSERT INTO messages VALUES (?, ?, ?, 'ready', 0, NULL, NULL, ?, ?, NULL, NULL)",
++                         (f"{job_id}-{i:05d}", job_id, json.dumps(payload), now, now)))
++        self.store.tx(rows)
++        return job_id
++
++    def lease(self, worker):
++        db, now = self.store.db, self.store.now()
++        db.execute("BEGIN IMMEDIATE")
++        row = db.execute("SELECT * FROM messages WHERE (status = 'ready' AND available_at <= ?) OR "
++                         "(status = 'leased' AND lease_until <= ?) ORDER BY available_at, id LIMIT 1",
++                         (now, now)).fetchone()
++        if row is None:
++            db.execute("COMMIT")
++            return None
++        attempts = row["attempts"] + 1
++        if attempts > self.settings["max_attempts"]:
++            db.execute("UPDATE messages SET status = 'dead', last_error = 'lease_expired_on_last_attempt' WHERE id = ?",
++                       (row["id"],))
++            db.execute("UPDATE jobs SET dead = dead + 1 WHERE id = ?", (row["job_id"],))
++            self._finish_job(row["job_id"])
++            db.execute("COMMIT")
++            return None
++        token = f"{worker}:{row['id']}:{attempts}"
++        db.execute("UPDATE messages SET status = 'leased', attempts = ?, lease_token = ?, lease_until = ? WHERE id = ?",
++                   (attempts, token, now + self.settings["lease_s"], row["id"]))
++        db.execute("UPDATE jobs SET status = 'running' WHERE id = ? AND status = 'queued'", (row["job_id"],))
++        db.execute("COMMIT")
++        return {"id": row["id"], "job_id": row["job_id"], "payload": json.loads(row["payload"]), "token": token,
++                "attempts": attempts}
++
++    def complete(self, message):
++        db = self.store.db
++        db.execute("BEGIN IMMEDIATE")
++        changed = db.execute("UPDATE messages SET status = 'done', done_at = ? WHERE id = ? AND status = 'leased' AND "
++                             "lease_token = ?", (self.store.now(), message["id"], message["token"])).rowcount
++        if changed:
++            db.execute("UPDATE jobs SET done = done + 1 WHERE id = ?", (message["job_id"],))
++            self._finish_job(message["job_id"])
++        db.execute("COMMIT")
++        return bool(changed)
++
++    def fail(self, message, error):
++        db = self.store.db
++        db.execute("BEGIN IMMEDIATE")
++        row = db.execute("SELECT attempts FROM messages WHERE id = ? AND status = 'leased' AND lease_token = ?",
++                         (message["id"], message["token"])).fetchone()
++        if row is not None:
++            if row["attempts"] >= self.settings["max_attempts"]:
++                db.execute("UPDATE messages SET status = 'dead', last_error = ? WHERE id = ?", (error, message["id"]))
++                db.execute("UPDATE jobs SET dead = dead + 1 WHERE id = ?", (message["job_id"],))
++                self._finish_job(message["job_id"])
++            else:
++                db.execute("UPDATE messages SET status = 'ready', last_error = ?, available_at = ? WHERE id = ?",
++                           (error, self.store.now() + self.settings["retry_backoff_s"], message["id"]))
++        db.execute("COMMIT")
++
++    def _finish_job(self, job_id):
++        self.store.db.execute("UPDATE jobs SET status = CASE WHEN dead > 0 THEN 'done_with_dead_letters' ELSE 'done' END, "
++                              "finished_at = ? WHERE id = ? AND done + dead = total AND finished_at IS NULL",
++                              (self.store.now(), job_id))
++
++    def job(self, job_id):
++        row = self.store.db.execute("SELECT * FROM jobs WHERE id = ?", (job_id,)).fetchone()
++        if row is None:
++            return None
++        out = dict(row)
++        out["dead_letters"] = [dict(r) for r in self.store.db.execute(
++            "SELECT id, attempts, last_error FROM messages WHERE job_id = ? AND status = 'dead'", (job_id,))]
++        return out
+--- stage-07/llm.py
++++ stage-08/llm.py
+@@ -22,6 +22,10 @@
+ error pauses all model calls until its window resets (they fail at once, without reaching the provider), and it
+ halves the ramp the edge admits chat turns at. A breaker that closes after being open starts that ramp. The shared
+ state is `admission` (the store).
++
++Since stage 8, bulk work has its own lane: calls with workload "bulk" may use `calls_per_window` of each window of
++the provider's limit (per process). A bulk call over its share waits for the next window inside the gateway, with no
++provider call, instead of calling into a 429. Interactive calls keep the rest of the limit.
+ """
+ 
+ import json
+@@ -29,6 +33,7 @@
+ 
+ PRICES = json.loads((Path(__file__).resolve().parent / "prices.json").read_text())
+ BREAKERS = {}
++LANES = {}
+ 
+ 
+ class LLMError(Exception):
+@@ -69,6 +74,21 @@
+         return False
+ 
+ 
++def wait_for_bulk_share(world, lane, ends):
++    """Take one bulk slot in the current window, waiting for the next window if the share is used up."""
++    rt = world.rt
++    counts = LANES.setdefault(id(world), {})
++    while True:
++        window = int(rt.now() // lane["window_s"]) * lane["window_s"]
++        if counts.get(window, 0) < lane["calls_per_window"]:
++            counts[window] = counts.get(window, 0) + 1
++            return
++        reopen = window + lane["window_s"]
++        if ends is not None and reopen >= ends:
++            raise LLMError("bulk_share_wait_exceeded")
++        rt.sleep(reopen - rt.now())
++
++
+ def chat(world, settings, *, model, messages, timeout=None, stream=False, on_chunk=None, tags=None, ledger=None,
+          run=None, admission=None):
+     """`timeout` is what is left of the caller's deadline. With `stream`, `on_chunk` receives each piece of text as
+@@ -88,6 +108,8 @@
+     while True:
+         if admission is not None and admission.pause_left() > 0:
+             raise LLMError("provider_paused")
++        if (tags or {}).get("workload") == "bulk":
++            wait_for_bulk_share(world, gateway["lanes"]["bulk"], ends)
+         state = breaker.admit(rt.now())
+         if state is None:
+             raise LLMError("circuit_open")
+--- stage-07/metrics.py
++++ stage-08/metrics.py
+@@ -17,6 +17,9 @@
+     "agent_handover_share_30d": "share of agent-loop runs in the last 30 days handed to a person (traces)",
+     "eval_wrong_hit_cases": "evaluation cases labelled as pairs a cache must not confuse (eval_set.json)",
+     "eval_cases_with_difficulty": "evaluation cases labelled easy or hard (eval_set.json)",
++    "bulk_backlog_age_p95_min": "95th percentile, over import messages created in the last 7 days, of minutes from "
++                               "submission to completion, counting unfinished ones up to now (messages)",
++    "chat_bulk_overlap_minutes": "minutes in the last 7 days with both a chat call and a bulk call (ledger)",
+     "provider_overloaded_minutes_30d": "minutes in the last 30 days in which the provider answered \"overloaded\" "
+                                        "(ledger)",
+     "approval_wait_p95_hours": "95th percentile of how long approvals created in the last 30 days waited for a "
+@@ -42,6 +45,13 @@
+     waits = sorted(((decided or now) - created) / 3600 for created, decided in store.db.execute(
+         "SELECT created_at, decided_at FROM approvals WHERE created_at >= ?", (now - 30 * DAY,)))
+     p95 = waits[min(len(waits) - 1, int(0.95 * len(waits)))] if waits else 0.0
++    ages = sorted(((done or now) - created) / 60 for created, done in store.db.execute(
++        "SELECT created_at, done_at FROM messages WHERE created_at >= ?", (now - 7 * DAY,)))
++    backlog = ages[min(len(ages) - 1, int(0.95 * len(ages)))] if ages else 0.0
++    minutes = {}
++    for at, workload in store.db.execute("SELECT at, workload FROM ledger WHERE at >= ?", (now - 7 * DAY,)):
++        minutes.setdefault(int(at // 60), set()).add(workload)
++    overlap = sum(1 for kinds in minutes.values() if {"chat", "bulk"} <= kinds)
+     overloaded = len({int(at // 60) for (at,) in store.db.execute(
+         "SELECT at FROM ledger WHERE outcome = 'Overloaded' AND at >= ?", (now - 30 * DAY,))})
+     cases = json.loads((HERE / "eval_set.json").read_text())["cases"]
+@@ -53,4 +63,6 @@
+             "approval_wait_p95_hours": round(p95, 4),
+             "eval_wrong_hit_cases": sum(1 for c in cases if "cache_pair" in c),
+             "provider_overloaded_minutes_30d": overloaded,
+-            "eval_cases_with_difficulty": sum(1 for c in cases if "difficulty" in c)}
++            "eval_cases_with_difficulty": sum(1 for c in cases if "difficulty" in c),
++            "bulk_backlog_age_p95_min": round(backlog, 4),
++            "chat_bulk_overlap_minutes": overlap}
+--- stage-07/orchestration.py
++++ stage-08/orchestration.py
+@@ -99,9 +99,11 @@
+         ctx = getattr(self._run, "context", None) or {"request_id": None, "feature": "support_chat", "workload": "chat", "calls": 0}
+         tags = {"request_id": ctx["request_id"], "feature": ctx["feature"], "workload": ctx["workload"], "step": role,
+                 "prompt_version": f"{role}/{versions[role]}"}
++        # Background work (since stage 8, evaluation runs too) waits for the bulk lane, so it gets a longer timeout.
++        cap = self.settings["jobs"]["bulk_call_timeout_s"] if tags["workload"] == "bulk" else self.settings["call_timeout_s"]
+         try:
+             result = llm.chat(self.world, self.settings, model=model, messages=[system, *messages],
+-                              timeout=deadline.timeout(self.settings["call_timeout_s"]), tags=tags,
++                              timeout=deadline.timeout(cap), tags=tags,
+                               ledger=self.store.write_ledger, run=ctx, admission=self.store, **stream)
+         except llm.LLMError as error:
+             if error.code == "run_budget_exhausted":
+--- stage-07/retrieval.py
++++ stage-08/retrieval.py
+@@ -51,6 +51,8 @@
+         return self.world.search.query(INDEX, text, k=self.settings["k"], min_score=self.settings["min_score"],
+                                        timeout=timeout)
+ 
+-    def add_article(self, article, tags):
+-        self.world.search.add(INDEX, {"id": f"kb#{article['id']}",
+-                                      "text": f"{article['title']}\n{article['text']}\nTags: {', '.join(tags)}"})
++    def upsert_article(self, article, tags):
++        """Since stage 8: an imported article replaces any earlier copy with the same id, so a second delivery of the
++        same message leaves one copy."""
++        self.world.search.upsert(INDEX, {"id": f"kb#{article['id']}",
++                                         "text": f"{article['title']}\n{article['text']}\nTags: {', '.join(tags)}"})
+--- stage-07/settings.json
++++ stage-08/settings.json
+@@ -21,7 +21,6 @@
+   },
+   "history_messages": 6,
+   "max_message_chars": 2000,
+-  "import_parallel": 8,
+   "user_limit": {
+     "requests": 10,
+     "window_s": 60
+@@ -42,7 +41,22 @@
+     "breaker": {
+       "failures": 4,
+       "open_s": 30
++    },
++    "lanes": {
++      "bulk": {
++        "calls_per_window": 12,
++        "window_s": 60
++      }
+     }
++  },
++  "jobs": {
++    "lease_s": 60,
++    "max_attempts": 3,
++    "retry_backoff_s": 5,
++    "worker_slots": 3,
++    "poll_s": 1.0,
++    "bulk_call_timeout_s": 120,
++    "poll_max_s": 300
+   },
+   "recovery": {
+     "ramp": {
+--- stage-07/store.py
++++ stage-08/store.py
+@@ -8,6 +8,8 @@
+ - Approvals: a refund waiting for a person, the evidence they see, their decision, and the outcome. At most one
+   open approval (pending, approved, or unknown) per charge, enforced by a partial unique index.
+ - The ledger: one row per model call, with its tags, tokens, price and outcome.
++- Jobs and their messages: the queue of the background path (see jobs.py).
++- Releases: each requested change, its state (evaluating, active, refused) and the gate's result.
+ - Admission after an outage (since stage 7, PROTOCOL-ADDENDUM-2.md): the pause the provider asked for (until its
+   rate-limit window resets), and the ramp of chat turns admitted per second after the provider recovers, counted for
+   every instance together.
+@@ -38,6 +40,12 @@
+ CREATE TABLE IF NOT EXISTS ledger (seq INTEGER PRIMARY KEY AUTOINCREMENT, request_id TEXT, at REAL, feature TEXT,
+   step TEXT, prompt_version TEXT, workload TEXT, model TEXT, outcome TEXT, tokens_in INTEGER, tokens_out INTEGER,
+   cost_nano_usd INTEGER, price_version TEXT);
++CREATE TABLE IF NOT EXISTS jobs (id TEXT PRIMARY KEY, kind TEXT, status TEXT, total INTEGER, done INTEGER,
++  dead INTEGER, created_at REAL, finished_at REAL, submitted_by TEXT);
++CREATE TABLE IF NOT EXISTS messages (id TEXT PRIMARY KEY, job_id TEXT, payload TEXT, status TEXT, attempts INTEGER,
++  lease_token TEXT, lease_until REAL, available_at REAL, created_at REAL, done_at REAL, last_error TEXT);
++CREATE TABLE IF NOT EXISTS releases (id TEXT PRIMARY KEY, change TEXT, state TEXT, gate TEXT, requested_by TEXT,
++  created_at REAL, finished_at REAL);
+ CREATE UNIQUE INDEX IF NOT EXISTS one_open_approval_per_charge ON approvals (charge_id)
+   WHERE status IN ('pending', 'approved', 'unknown');
+ """
+@@ -304,3 +312,23 @@
+             per_task[feature] = round(cost / successes) if successes else None
+         return {"groups": groups, "cost_per_successful_task_nano_usd": per_task,
+                 "total_nano_usd": sum(g["cost_nano_usd"] for g in groups)}
++
++    # -- releases --------------------------------------------------------------------------------------------------------
++    def create_release(self, change, requested_by):
++        release_id = self.next_id("rel")
++        self.tx([("INSERT INTO releases VALUES (?, ?, 'evaluating', NULL, ?, ?, NULL)",
++                  (release_id, json.dumps(change, sort_keys=True), requested_by, self.now()))])
++        return release_id
++
++    def finish_release(self, release_id, state, gate):
++        self.tx([("UPDATE releases SET state = ?, gate = ?, finished_at = ? WHERE id = ?",
++                  (state, json.dumps(gate, sort_keys=True), self.now(), release_id))])
++
++    def release(self, release_id):
++        row = self.db.execute("SELECT * FROM releases WHERE id = ?", (release_id,)).fetchone()
++        if row is None:
++            return None
++        out = dict(row)
++        out["change"] = json.loads(out["change"])
++        out["gate"] = json.loads(out["gate"]) if out["gate"] else None
++        return out
+--- /dev/null
++++ stage-08/worker.py
+@@ -0,0 +1,56 @@
++"""The worker: a separate deployable that runs the background path. Here its slots run as tasks next to the web
++handlers, standing in for a second process.
++
++Each slot leases one message at a time, tags the article with one model call in the bulk lane (which waits for its
++share of the provider's limit instead of calling into a 429), puts the article in the index by id, and completes the
++message with its lease token. A failure goes back to the queue with a backoff.
++"""
++
++import json
++
++import llm
++
++
++class Worker:
++    def __init__(self, system, name):
++        self.system = system
++        self.name = name
++        self.settings = system.settings["jobs"]
++
++    def start(self):
++        rt = self.system.world.rt
++        for slot in range(self.settings["worker_slots"]):
++            rt.spawn(self.loop, f"{self.name}-{slot}", name=f"worker {self.name}-{slot}")
++
++    def loop(self, slot):
++        """An idle slot polls less and less often (1 s, doubling up to `poll_max_s`), and again every second once it
++        finds work."""
++        rt = self.system.world.rt
++        idle = self.settings["poll_s"]
++        while True:
++            message = self.system.queue.lease(slot)
++            if message is None:
++                rt.sleep(idle)
++                idle = min(idle * 2, self.settings["poll_max_s"])
++                continue
++            idle = self.settings["poll_s"]
++            self.process(message)
++
++    def process(self, message):
++        system = self.system
++        article = message["payload"]
++        version = system.active("tagger")
++        messages = [{"role": "system", "content": system.prompts[f"tagger/{version}"]},
++                    {"role": "user", "content": f"Article {article['id']}: {article['title']}\n{article['text']}"}]
++        try:
++            result = llm.chat(system.world, system.settings, model=system.settings["models"]["tagger"],
++                              messages=messages, timeout=self.settings["bulk_call_timeout_s"],
++                              tags={"feature": "import", "step": "tagger", "workload": "bulk",
++                                    "prompt_version": f"tagger/{version}", "request_id": message["id"]},
++                              ledger=system.store.write_ledger, admission=system.store)
++            tags = json.loads(result["content"]).get("tags", [])
++        except (llm.LLMError, ValueError) as error:
++            system.queue.fail(message, getattr(error, "code", type(error).__name__))
++            return
++        system.retrieval.upsert_article(article, tags)
++        system.queue.complete(message)

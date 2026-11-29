@@ -1,0 +1,73 @@
+{
+  "_note": "Frozen evaluation set: questions sampled from production traces, labelled by hand with the facts a correct answer must contain. Frozen before any prompt was tuned against it; change it only by adding confirmed failures. Since stage 9, every case names its tenant, and results are reported per tenant.",
+  "frozen": "2026-11-02",
+  "cases": [
+    {
+      "id": "q_failed",
+      "question": "What happens if my card payment fails?",
+      "must_contain": [
+        "three",
+        "7 days",
+        "read-only"
+      ],
+      "tenant": "acme"
+    },
+    {
+      "id": "q_basic_members",
+      "question": "How many members can the Basic plan have?",
+      "must_contain": [
+        "5 members"
+      ],
+      "tenant": "acme"
+    },
+    {
+      "id": "q_renewal_refund",
+      "question": "Can I get a refund for last month's renewal of my monthly plan?",
+      "must_contain": [
+        "not refunded"
+      ],
+      "tenant": "acme"
+    },
+    {
+      "id": "q_sso",
+      "question": "Does the Pro plan include single sign-on?",
+      "must_contain": [
+        "yes",
+        "single sign-on"
+      ],
+      "tenant": "acme"
+    },
+    {
+      "id": "q_cancel",
+      "question": "What happens to my data after I cancel?",
+      "must_contain": [
+        "90 days"
+      ],
+      "tenant": "acme"
+    },
+    {
+      "id": "q_annual_price",
+      "question": "What is the annual price of the Pro plan?",
+      "must_contain": [
+        "$250"
+      ],
+      "tenant": "acme"
+    },
+    {
+      "id": "q_august_acme",
+      "tenant": "acme",
+      "question": "Can I get a refund for my August invoice?",
+      "must_contain": [
+        "30 days"
+      ]
+    },
+    {
+      "id": "q_august_globex",
+      "tenant": "globex",
+      "question": "Can I get a refund for my August invoice?",
+      "must_contain": [
+        "14 days"
+      ]
+    }
+  ]
+}

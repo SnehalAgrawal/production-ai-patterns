@@ -1,0 +1,225 @@
+{
+ "runs": [
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 190.8,
+   "paid_calls_without_normal_reply": 4,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 4,
+   "run": "D0 as frozen",
+   "sends": 470
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 190.8,
+   "paid_calls_without_normal_reply": 4,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 3,
+   "run": "D1 no ramp",
+   "sends": 470
+  },
+  {
+   "admission_counts": null,
+   "answered": 9,
+   "d_passed": false,
+   "e_passed": false,
+   "last_normal_reply_s": null,
+   "paid_calls_without_normal_reply": 182,
+   "peak_attempts_in_a_second": 21,
+   "refusals_after_recovery": 11,
+   "run": "D2 no jitter",
+   "sends": 998
+  },
+  {
+   "admission_counts": null,
+   "answered": 29,
+   "d_passed": false,
+   "e_passed": false,
+   "last_normal_reply_s": null,
+   "paid_calls_without_normal_reply": 7,
+   "peak_attempts_in_a_second": 24,
+   "refusals_after_recovery": 116,
+   "run": "D3 no shared pause",
+   "sends": 533
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 188.7,
+   "paid_calls_without_normal_reply": 6,
+   "peak_attempts_in_a_second": 5,
+   "refusals_after_recovery": 4,
+   "run": "D4 jitter seed 1",
+   "sends": 486
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 191.5,
+   "paid_calls_without_normal_reply": 6,
+   "peak_attempts_in_a_second": 8,
+   "refusals_after_recovery": 5,
+   "run": "D4 jitter seed 2",
+   "sends": 490
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 132.5,
+   "paid_calls_without_normal_reply": 0,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 2,
+   "run": "D4 jitter seed 3",
+   "sends": 460
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 190.1,
+   "paid_calls_without_normal_reply": 6,
+   "peak_attempts_in_a_second": 5,
+   "refusals_after_recovery": 3,
+   "run": "D4 jitter seed 4",
+   "sends": 484
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 191.9,
+   "paid_calls_without_normal_reply": 2,
+   "peak_attempts_in_a_second": 7,
+   "refusals_after_recovery": 4,
+   "run": "D4 jitter seed 5",
+   "sends": 467
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 190.3,
+   "paid_calls_without_normal_reply": 2,
+   "peak_attempts_in_a_second": 7,
+   "refusals_after_recovery": 3,
+   "run": "D4 jitter seed 6",
+   "sends": 475
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 188.7,
+   "paid_calls_without_normal_reply": 4,
+   "peak_attempts_in_a_second": 9,
+   "refusals_after_recovery": 3,
+   "run": "D4 jitter seed 7",
+   "sends": 477
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 189.0,
+   "paid_calls_without_normal_reply": 2,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 4,
+   "run": "D4 jitter seed 8",
+   "sends": 470
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 186.1,
+   "paid_calls_without_normal_reply": 4,
+   "peak_attempts_in_a_second": 7,
+   "refusals_after_recovery": 4,
+   "run": "D4 jitter seed 9",
+   "sends": 476
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 184.3,
+   "paid_calls_without_normal_reply": 2,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 5,
+   "run": "D4 jitter seed 10",
+   "sends": 468
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 184.6,
+   "paid_calls_without_normal_reply": 2,
+   "peak_attempts_in_a_second": 8,
+   "refusals_after_recovery": 3,
+   "run": "D4 jitter seed 11",
+   "sends": 475
+  },
+  {
+   "admission_counts": null,
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 191.3,
+   "paid_calls_without_normal_reply": 4,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 3,
+   "run": "D4 jitter seed 12",
+   "sends": 471
+  },
+  {
+   "admission_counts": {
+    "admitted_in_ramp": 31,
+    "refused_by_pause": 26,
+    "refused_by_ramp": 1
+   },
+   "answered": 30,
+   "d_passed": true,
+   "e_passed": true,
+   "last_normal_reply_s": 190.8,
+   "paid_calls_without_normal_reply": 4,
+   "peak_attempts_in_a_second": 6,
+   "refusals_after_recovery": 4,
+   "run": "D5 admissions counted",
+   "sends": 470
+  }
+ ],
+ "summary": {
+  "d0_reproduces_reported": true,
+  "seed_last_reply_range_s": [
+   132.5,
+   191.9
+  ],
+  "seed_refusals_range": [
+   2,
+   5
+  ],
+  "seeds": 12,
+  "seeds_passing_d_and_e": 12
+ }
+}

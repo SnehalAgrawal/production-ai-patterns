@@ -1,0 +1,350 @@
+{
+  "tok-ana": {
+    "user": "ana",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-ben": {
+    "user": "ben",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-olga": {
+    "user": "olga",
+    "customer": "org-other",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-rita": {
+    "user": "rita",
+    "customer": null,
+    "role": "reviewer",
+    "tenant": "acme"
+  },
+  "tok-ops": {
+    "user": "ops",
+    "customer": null,
+    "role": "operator",
+    "tenant": "acme"
+  },
+  "tok-u01": {
+    "user": "u01",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u02": {
+    "user": "u02",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u03": {
+    "user": "u03",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u04": {
+    "user": "u04",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u05": {
+    "user": "u05",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u06": {
+    "user": "u06",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u07": {
+    "user": "u07",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u08": {
+    "user": "u08",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u09": {
+    "user": "u09",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u10": {
+    "user": "u10",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u11": {
+    "user": "u11",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u12": {
+    "user": "u12",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u13": {
+    "user": "u13",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u14": {
+    "user": "u14",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u15": {
+    "user": "u15",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u16": {
+    "user": "u16",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u17": {
+    "user": "u17",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u18": {
+    "user": "u18",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u19": {
+    "user": "u19",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u20": {
+    "user": "u20",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u21": {
+    "user": "u21",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u22": {
+    "user": "u22",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u23": {
+    "user": "u23",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u24": {
+    "user": "u24",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u25": {
+    "user": "u25",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u26": {
+    "user": "u26",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u27": {
+    "user": "u27",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u28": {
+    "user": "u28",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u29": {
+    "user": "u29",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-u30": {
+    "user": "u30",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-a42": {
+    "user": "u_42",
+    "customer": "org-acme",
+    "role": "customer",
+    "tenant": "acme"
+  },
+  "tok-g42": {
+    "user": "u_42",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g01": {
+    "user": "g01",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g02": {
+    "user": "g02",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g03": {
+    "user": "g03",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g04": {
+    "user": "g04",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g05": {
+    "user": "g05",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g06": {
+    "user": "g06",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g07": {
+    "user": "g07",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g08": {
+    "user": "g08",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g09": {
+    "user": "g09",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g10": {
+    "user": "g10",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g11": {
+    "user": "g11",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g12": {
+    "user": "g12",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g13": {
+    "user": "g13",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g14": {
+    "user": "g14",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g15": {
+    "user": "g15",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g16": {
+    "user": "g16",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g17": {
+    "user": "g17",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g18": {
+    "user": "g18",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g19": {
+    "user": "g19",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-g20": {
+    "user": "g20",
+    "customer": "g-org-7",
+    "role": "customer",
+    "tenant": "globex"
+  },
+  "tok-gops": {
+    "user": "gops",
+    "customer": null,
+    "role": "operator",
+    "tenant": "globex"
+  }
+}

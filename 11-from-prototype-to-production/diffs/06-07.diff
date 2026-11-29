@@ -1,0 +1,658 @@
+--- /dev/null
++++ stage-07/adr/0007-A1-admission-and-jitter-after-an-outage.md
+@@ -0,0 +1,30 @@
++# ADR-0007-A1: Admit load back gradually after an outage, and spread the clients who waited
++
++Status: accepted
++Stage: 7
++
++## Context
++
++ADR-0007 made an outage survivable: retries in one place, a breaker, degraded replies. It said nothing about the
++moment the provider comes back. Every customer who got a degraded reply tries again on their app's own timer, and
++the system admitted all of them at once. The provider's limit is per account (20 calls a minute here), so the first
++seconds after recovery used the whole minute, and every turn after that reached the provider only to be refused.
++Each refused turn was degraded again, and its app came back on the same timer.
++
++## Decision
++
++- The provider's Retry-After holds for every instance: a rate-limit error pauses all model calls until the window
++  resets. They fail at once, without reaching the provider. (The gateway's own retry of a rate limit, when its reset
++  comes before the caller's deadline, stays.)
++- After recovery (a breaker closing after being open, or a pause ending), the edge admits chat turns to the model at
++  a ramp: 1 a second, growing by 1 each second with no refusal, halved on one, ending at 10. Counted in the shared
++  store, for every instance together.
++- A turn not admitted gets the degraded reply without a model call. Every degraded reply tells the app when to try
++  again: the time left of the pause, or 10 s, plus a jitter of 0 to 10 s.
++
++## Consequences
++
++Fewer refusals and fewer paid calls wasted on turns that end degraded anyway, at the price of a slower drain: the
++ramp leaves some of the first minute unused (Article #53 measured the same trade). The app is told when to come back,
++but a client that ignores `retry_after_s` is still admitted only at the ramp's pace. The ramp's numbers are this
++demo's, not tuned to any provider: a real provider's recovery behaviour isn't published.
+--- /dev/null
++++ stage-07/adr/0007-D1-second-provider.md
+@@ -0,0 +1,23 @@
++# ADR-0007-D1: Not yet: a second provider
++
++Status: deferred
++Stage: 7
++Revisit-check: provider_overloaded_minutes_30d > 60
++Guards: none
++
++## Context
++
++A fallback model is a different system with its own failure modes, and it needs the same evaluation as the primary
++before it serves a single customer.
++
++## Decision
++
++One provider. Outages are handled by the breaker and the degraded modes.
++
++## Consequences
++
++During an outage, customers get help-center sections, not answers.
++
++## Revisit when
++
++The provider is overloaded for more than an hour in a month, and a candidate has passed the release gate.
+--- /dev/null
++++ stage-07/adr/0007-retries-in-one-place.md
+@@ -0,0 +1,27 @@
++# ADR-0007: Retry provider errors in one place, with a breaker and a degraded mode per step
++
++Status: accepted
++Stage: 7
++
++## Context
++
++At 9:02 the provider started answering "overloaded". Each model call was retried by the client library (2 retries,
++its default) inside the handler's own loop (3 attempts, added at launch): up to 9 attempts per call, multiplying the
++load on a provider that was already failing, and every customer got an error.
++
++## Decision
++
++- Provider errors are retried only in `llm.chat()`: the client library's retries are off and the handler's loop is
++  gone. At most 2 attempts per call, inside what is left of the request's deadline. A rate limit is retried only if
++  its reset comes before that.
++- A circuit breaker per process opens after 4 consecutive "overloaded" answers, for 30 s, then lets one probe
++  through.
++- A degraded mode per step: without a route or a draft, the customer gets the matching help-center sections without
++  a generated answer; a step that would lead to an action (the duplicate-charge explanation before a refund offer)
++  holds and hands over instead of guessing.
++
++## Consequences
++
++Degraded modes are features nobody uses until the bad day, so they need a test that exercises them (p07). The
++breaker can keep a request degraded for up to 30 s after the provider recovers. The agent loop's single retry of a
++timed-out tool call stays: it retries billing, not the provider.
+--- stage-06/app.py
++++ stage-07/app.py
+@@ -1,4 +1,12 @@
+-"""Stage 6: a cost spike. Stage 5, with every model call attributed and priced, a budget per run, and a costs report.
++"""Stage 7: an outage at the provider. Stage 6, with retries only in `llm.chat()`, a circuit breaker, and degraded
++modes. A degraded reply is marked as such and lists the help-center sections it found.
++
++The recovery wave (PROTOCOL-ADDENDUM-2.md): when the provider comes back, the edge admits chat turns to the model at a
++ramp, and pauses them all while the provider's rate-limit window is used up; a turn not admitted gets the degraded
++reply without a model call. Every degraded reply says when to try again (`retry_after_s`), with jitter from a
++generator seeded with the instance's name.
++
++From stage 6: a cost spike. Stage 5, with every model call attributed and priced, a budget per run, and a costs report.
+ 
+ Every call, from chat, the release gate or an import, goes through `llm.chat()` with its tags and lands in the
+ ledger. GET /admin/costs groups the ledger by feature and prompt version, and gives a cost per successful task. The
+@@ -17,6 +25,7 @@
+ """
+ 
+ import json
++import random
+ from pathlib import Path
+ 
+ import llm
+@@ -66,6 +75,7 @@
+         self.prompts = json.loads((HERE / "prompts.json").read_text())
+         self.store = Store(world, self.workdir / "app.db", self.settings)
+         self.edge = Edge(world, self.store, self.settings, instance)
++        self.jitter = random.Random(f"jitter:{instance}")
+         self.retrieval = Retrieval(world, self.settings)
+         self.retrieval.build_if_needed()
+         self.tools = Tools(world, self.settings)
+@@ -147,9 +157,13 @@
+         trace.set(conversation_id=conversation_id)
+         shown = []
+         try:
+-            reply, outcome, citations = self.orchestrator.run(message, history, self.versions(), user, trace,
+-                                                              deadline_s=self.settings["chat_deadline_s"], shown=shown,
+-                                                              request_id=request_id)
++            if self.edge.admit_model():
++                reply, outcome, citations = self.orchestrator.run(message, history, self.versions(), user, trace,
++                                                                  deadline_s=self.settings["chat_deadline_s"],
++                                                                  shown=shown, request_id=request_id)
++            else:
++                reply, outcome, citations = self.orchestrator.without_model(message, trace,
++                                                                            self.settings["chat_deadline_s"])
+         except llm.LLMError as error:
+             trace.end_span(error=error.code)
+             trace.finish("error")
+@@ -164,6 +178,9 @@
+         trace.finish(outcome)
+         response = respond(200, {"reply": reply, "citations": citations, "conversation_id": conversation_id,
+                                  "request_id": request_id, "outcome": outcome})
++        if outcome == "degraded":
++            response["body"].update(degraded=True, sections=citations, citations=[],
++                                    retry_after_s=self.edge.retry_after(self.jitter))
+         response["chunks"] = [[round(t, 3), text] for t, text in shown]
+         return response
+ 
+@@ -249,7 +266,7 @@
+                                       messages=messages, timeout=self.settings["call_timeout_s"],
+                                       tags={"feature": "import", "step": "tagger", "workload": "import",
+                                             "prompt_version": f"tagger/{self.active('tagger')}"},
+-                                      ledger=self.store.write_ledger)
++                                      ledger=self.store.write_ledger, admission=self.store)
+                     tags = json.loads(result["content"]).get("tags", [])
+                 except (llm.LLMError, ValueError):
+                     results["failed"] += 1
+--- stage-06/edge.py
++++ stage-07/edge.py
+@@ -6,6 +6,9 @@
+ - The size checks the prototype had, now before anything else runs.
+ - A kill switch: when it is on, chat returns a fixed message and the contact form, and no model is called.
+ - Every request leaves a request record: endpoint, user, status, elapsed time.
++- Admission after an outage (PROTOCOL-ADDENDUM-2.md): while the provider's pause holds, or beyond the ramp's turns
++  for this second, a chat turn is not admitted to the model path. It is answered in the degraded mode instead, and
++  the app is told when to come back, with jitter, so that the customers who waited don't all return at once.
+ """
+ 
+ FIXED = {"empty_message": 400, "message_too_long": 400}
+@@ -46,6 +49,18 @@
+                                             "contact_form": self.settings["contact_form"]}}
+         return None
+ 
++    def admit_model(self):
++        """Whether this chat turn may use the model: False while the provider's pause holds or the ramp's turns for
++        this second are used up. Counted in the shared store, for every instance together."""
++        admitted, _ = self.store.admit_turn(self.settings["recovery"]["ramp"])
++        return admitted
++
++    def retry_after(self, jitter):
++        """What a degraded reply tells the app: the time left of the pause, or the base wait, plus jitter."""
++        recovery = self.settings["recovery"]
++        base = self.store.pause_left() or recovery["retry_base_s"]
++        return round(base + jitter.uniform(0, recovery["jitter_s"]), 1)
++
+     def record(self, request_id, request, user, response, started):
+         endpoint = request["path"].split("?", 1)[0]
+         self.store.write_request({"id": request_id, "at": started, "instance": self.instance,
+--- stage-06/llm.py
++++ stage-07/llm.py
+@@ -1,7 +1,7 @@
+ """The model call: the only code in the system that reaches the model provider. A gateway in all but name.
+ 
+ Every failure on the way becomes one exception type, LLMError, so the rest of the application has a single thing to
+-handle. The provider's client library is created here with its default retry setting.
++handle.
+ 
+ Since stage 6, every call is attributed and priced here, in the one place all calls pass through:
+ - tags: the feature (what the product was doing), the step (the role), the prompt version and the workload;
+@@ -9,13 +9,26 @@
+ - a budget per run: a run that has already made `run_budget_calls` model calls gets LLMError("run_budget_exhausted")
+   instead of another call.
+ 
+-One row per chat() call. Retries inside the client library are invisible here: the ledger can't count them.
++Since stage 7, this is the only place that retries provider errors:
++- the client library's own retries are switched off (max_retries=0), and no caller retries;
++- at most `max_attempts` attempts per call, on "overloaded" and rate-limit errors, inside the caller's timeout (what
++  is left of its deadline); a rate limit is retried only if its reset comes before the timeout;
++- a circuit breaker per process: after `failures` consecutive "overloaded" answers it opens for `open_s` seconds,
++  and calls fail at once without reaching the provider; then one probe is let through, which closes it or opens it
++  again;
++- every attempt that reaches the provider is a ledger row.
++
++Since the recovery wave (PROTOCOL-ADDENDUM-2.md), the provider's Retry-After holds for every instance: a rate-limit
++error pauses all model calls until its window resets (they fail at once, without reaching the provider), and it
++halves the ramp the edge admits chat turns at. A breaker that closes after being open starts that ramp. The shared
++state is `admission` (the store).
+ """
+ 
+ import json
+ from pathlib import Path
+ 
+ PRICES = json.loads((Path(__file__).resolve().parent / "prices.json").read_text())
++BREAKERS = {}
+ 
+ 
+ class LLMError(Exception):
+@@ -29,24 +42,82 @@
+     return tokens_in * rates["in"] + tokens_out * rates["out"]
+ 
+ 
++class Breaker:
++    def __init__(self, failures, open_s):
++        self.limit, self.open_s = failures, open_s
++        self.failures, self.open_until, self.probing = 0, None, False
++
++    def admit(self, now):
++        """Returns "closed", "probe", or None (open: don't call)."""
++        if self.open_until is None:
++            return "closed"
++        if now < self.open_until or self.probing:
++            return None
++        self.probing = True
++        return "probe"
++
++    def record(self, now, overloaded):
++        """Returns True when a success closes a breaker that was open: the provider has recovered."""
++        self.probing = False
++        if not overloaded:
++            recovered = self.open_until is not None
++            self.failures, self.open_until = 0, None
++            return recovered
++        self.failures += 1
++        if self.open_until is not None or self.failures >= self.limit:
++            self.open_until = now + self.open_s
++        return False
++
++
+ def chat(world, settings, *, model, messages, timeout=None, stream=False, on_chunk=None, tags=None, ledger=None,
+-         run=None):
++         run=None, admission=None):
+     """`timeout` is what is left of the caller's deadline. With `stream`, `on_chunk` receives each piece of text as
+-    it arrives. `tags` attribute the call; `ledger(row)` records it; `run` counts the calls of one run."""
++    it arrives. `tags` attribute the call; `ledger(row)` records each attempt; `run` counts the calls of one run;
++    `admission` is the state shared by every instance: the provider's pause and the ramp after an outage."""
+     if run is not None:
+         if run["calls"] >= settings["run_budget_calls"]:
+             raise LLMError("run_budget_exhausted")
+         run["calls"] += 1
++    gateway = settings["gateway"]
++    breaker = BREAKERS.setdefault(id(world), Breaker(gateway["breaker"]["failures"], gateway["breaker"]["open_s"]))
+     client = world.sdk(max_retries=settings["sdk_max_retries"])
+-    row = dict(tags or {}, at=world.rt.now(), model=model, price_version=PRICES["version"])
+-    try:
+-        result = client.create(model=model, messages=messages, timeout=timeout, stream=stream, on_chunk=on_chunk)
+-    except Exception as error:  # every provider or library failure becomes one type
++    rt = world.rt
++    ends = None if timeout is None else rt.now() + timeout
++    attempt = 0
++    ramp = settings["recovery"]["ramp"]
++    while True:
++        if admission is not None and admission.pause_left() > 0:
++            raise LLMError("provider_paused")
++        state = breaker.admit(rt.now())
++        if state is None:
++            raise LLMError("circuit_open")
++        attempt += 1
++        row = dict(tags or {}, at=rt.now(), model=model, price_version=PRICES["version"])
++        left = None if ends is None else ends - rt.now()
++        try:
++            result = client.create(model=model, messages=messages, timeout=left, stream=stream, on_chunk=on_chunk)
++        except Exception as error:  # every provider or library failure becomes one type
++            name = type(error).__name__
++            if name == "Overloaded":
++                breaker.record(rt.now(), overloaded=True)
++            else:  # a rate limit or a timeout says nothing about whether the provider is down
++                breaker.probing = False
++            if ledger is not None:
++                ledger(dict(row, outcome=name, tokens_in=0, tokens_out=0, cost_nano_usd=0))
++            wait = gateway["backoff_s"]
++            if name == "RateLimited":
++                wait = max(wait, error.retry_after)
++                if admission is not None:  # the provider's Retry-After counts from when the call reached it
++                    admission.rate_limited(row["at"] + error.retry_after, ramp)
++            retryable = name in ("Overloaded", "RateLimited") and state == "closed"
++            if not retryable or attempt >= gateway["max_attempts"] or (ends is not None and rt.now() + wait >= ends):
++                raise LLMError(name) from error
++            rt.sleep(wait)
++            continue
++        if breaker.record(rt.now(), overloaded=False) and admission is not None:
++            admission.recovered(ramp)
+         if ledger is not None:
+-            ledger(dict(row, outcome=type(error).__name__, tokens_in=0, tokens_out=0, cost_nano_usd=0))
+-        raise LLMError(type(error).__name__) from error
+-    if ledger is not None:
+-        ledger(dict(row, outcome="ok", tokens_in=result["tokens_in"], tokens_out=result["tokens_out"],
+-                    cost_nano_usd=price(model, result["tokens_in"], result["tokens_out"])))
+-    return {"content": result["content"], "model": result["model"], "tokens_in": result["tokens_in"],
+-            "tokens_out": result["tokens_out"]}
++            ledger(dict(row, outcome="ok", tokens_in=result["tokens_in"], tokens_out=result["tokens_out"],
++                        cost_nano_usd=price(model, result["tokens_in"], result["tokens_out"])))
++        return {"content": result["content"], "model": result["model"], "tokens_in": result["tokens_in"],
++                "tokens_out": result["tokens_out"], "attempts": attempt}
+--- stage-06/metrics.py
++++ stage-07/metrics.py
+@@ -17,6 +17,8 @@
+     "agent_handover_share_30d": "share of agent-loop runs in the last 30 days handed to a person (traces)",
+     "eval_wrong_hit_cases": "evaluation cases labelled as pairs a cache must not confuse (eval_set.json)",
+     "eval_cases_with_difficulty": "evaluation cases labelled easy or hard (eval_set.json)",
++    "provider_overloaded_minutes_30d": "minutes in the last 30 days in which the provider answered \"overloaded\" "
++                                       "(ledger)",
+     "approval_wait_p95_hours": "95th percentile of how long approvals created in the last 30 days waited for a "
+                                "decision, counting open ones up to now (approvals)",
+ }
+@@ -40,6 +42,8 @@
+     waits = sorted(((decided or now) - created) / 3600 for created, decided in store.db.execute(
+         "SELECT created_at, decided_at FROM approvals WHERE created_at >= ?", (now - 30 * DAY,)))
+     p95 = waits[min(len(waits) - 1, int(0.95 * len(waits)))] if waits else 0.0
++    overloaded = len({int(at // 60) for (at,) in store.db.execute(
++        "SELECT at FROM ledger WHERE outcome = 'Overloaded' AND at >= ?", (now - 30 * DAY,))})
+     cases = json.loads((HERE / "eval_set.json").read_text())["cases"]
+     labelled = len(cases)
+     return {"requests_over_60s": over,
+@@ -48,4 +52,5 @@
+             "agent_handover_share_30d": round(handovers / agent_runs, 4) if agent_runs else 0.0,
+             "approval_wait_p95_hours": round(p95, 4),
+             "eval_wrong_hit_cases": sum(1 for c in cases if "cache_pair" in c),
++            "provider_overloaded_minutes_30d": overloaded,
+             "eval_cases_with_difficulty": sum(1 for c in cases if "difficulty" in c)}
+--- stage-06/orchestration.py
++++ stage-07/orchestration.py
+@@ -10,7 +10,7 @@
+ - **Another billing question**, an agent loop: the model chooses tools until it answers, at most 5 model calls. Its
+   answer is checked against every tool result of the run. A tool call that timed out is retried once.
+ 
+-Each model call goes through `llm.chat()`, wrapped in the handler's retry loop from stage 1.
++Each model call goes through `llm.chat()`, which (since stage 7) is the only place that retries provider errors.
+ 
+ A chat request has one deadline (10 s). Every call gets what is left of it as its timeout, a retry is skipped when
+ there's no time left for it, and running out raises DeadlineExceeded. The refund-status lookups run at the same time.
+@@ -20,6 +20,14 @@
+ Since stage 6, every model call carries its tags (feature, step, prompt version, workload) and the run's call
+ counter to `llm.chat()`, which prices it and writes the ledger. A run that exhausts its budget of model calls is
+ handed to a person, not retried.
++
++Since stage 7, a step whose model call fails has a degraded mode instead of an error: without a route or a draft,
++the customer gets the help-center sections that match the question, without a generated answer; a step that would
++drive an action (the duplicate-charge explanation that leads to a refund offer) holds and hands over, rather than
++guessing. The handler's own retry loop is gone.
++
++Since the recovery wave (PROTOCOL-ADDENDUM-2.md), a turn the edge didn't admit to the model path gets the same
++degraded mode without trying the model, and every model call carries the shared admission state to `llm.chat()`.
+ """
+ 
+ import hashlib
+@@ -32,6 +40,9 @@
+ from tools import ToolTimeout, describe_charge, dollars
+ 
+ WITHHELD = "The rest of this answer was withheld because it couldn't be checked."
++FIXED_DEGRADED = "Our assistant can't write an answer right now. These help-center articles match your question:"
++FIXED_HELD = ("I can't check your billing records right now, so I haven't requested anything. Our support team will "
++              "follow up in this conversation.")
+ FIXED_DECLINE = "I couldn't find a reliable answer to that in the help center. Please contact support through live chat."
+ FIXED_HANDOVER = "I've passed your question to our support team, who will reply in this conversation."
+ FIXED_REQUESTED = ("I've asked our billing team to approve a refund of {amount} for {charge}. "
+@@ -88,24 +99,16 @@
+         ctx = getattr(self._run, "context", None) or {"request_id": None, "feature": "support_chat", "workload": "chat", "calls": 0}
+         tags = {"request_id": ctx["request_id"], "feature": ctx["feature"], "workload": ctx["workload"], "step": role,
+                 "prompt_version": f"{role}/{versions[role]}"}
+-        result = self.call_with_retry(deadline, model=model, messages=[system, *messages], tags=tags,
+-                                      ledger=self.store.write_ledger, run=ctx, **stream)
++        try:
++            result = llm.chat(self.world, self.settings, model=model, messages=[system, *messages],
++                              timeout=deadline.timeout(self.settings["call_timeout_s"]), tags=tags,
++                              ledger=self.store.write_ledger, run=ctx, admission=self.store, **stream)
++        except llm.LLMError as error:
++            if error.code == "run_budget_exhausted":
++                raise RunBudgetExhausted() from error
++            raise
+         trace.add_tokens(result["tokens_in"], result["tokens_out"])
+         return result
+-
+-    def call_with_retry(self, deadline, **kwargs):
+-        retry = self.settings["handler_retry"]
+-        for attempt in range(1, retry["attempts"] + 1):
+-            try:
+-                return llm.chat(self.world, self.settings, timeout=deadline.timeout(self.settings["call_timeout_s"]),
+-                                **kwargs)
+-            except llm.LLMError as error:
+-                if error.code == "run_budget_exhausted":
+-                    raise RunBudgetExhausted() from error
+-                if attempt == retry["attempts"] or deadline.left() <= retry["backoff_s"]:
+-                    raise
+-                self.world.rt.sleep(retry["backoff_s"])
+-        raise AssertionError("unreachable")
+ 
+     # -- the route -------------------------------------------------------------------------------------------------
+     def run(self, message, history, versions, user, trace, deadline_s=None, shown=None, request_id=None,
+@@ -123,8 +126,11 @@
+     def route(self, message, history, versions, user, trace, deadline_s, shown):
+         deadline = Deadline(self.world.rt, deadline_s)
+         shown = shown if shown is not None else []
+-        result = self.call("router", versions, [{"role": "user", "content": f"Today is {self.today()}.\n"
+-                                                                            f"Message: {message}"}], trace, deadline)
++        try:
++            result = self.call("router", versions, [{"role": "user", "content": f"Today is {self.today()}.\n"
++                                                                                f"Message: {message}"}], trace, deadline)
++        except llm.LLMError as error:
++            return self.degraded(message, trace, deadline, error.code)
+         decision, problem = parse_json(result["content"], ["route"])
+         route = decision["route"] if decision else "handover"
+         trace.span("route", route=route, problem=problem)
+@@ -136,6 +142,18 @@
+             return self.agent(message, versions, user, trace, deadline)
+         return FIXED_HANDOVER, "handed_over", []
+ 
++    def without_model(self, message, trace, deadline_s):
++        """A turn the edge didn't admit to the model path: the degraded mode, with no model call."""
++        return self.degraded(message, trace, Deadline(self.world.rt, deadline_s), "not_admitted")
++
++    def degraded(self, message, trace, deadline, code):
++        """No model: the help-center sections that match the question, without a generated answer."""
++        trace.span("degraded", error=code)
++        sections = self.retrieval.query(message, timeout=deadline.timeout(self.settings["call_timeout_s"]))
++        trace.set(index_version=self.retrieval.version(), retrieved=[s["id"] for s in sections])
++        ids = [s["id"] for s in sections]
++        return f"{FIXED_DEGRADED} {', '.join(ids)}", "degraded", ids
++
+     # -- help center -------------------------------------------------------------------------------------------------
+     def help_center(self, message, history, versions, trace, deadline, shown):
+         trace.span("retrieve")
+@@ -158,9 +176,16 @@
+                 return
+             shown.append((self.world.rt.now(), sentence))
+ 
+-        result = self.call("drafter", versions, [*history, {"role": "user", "content":
+-                                                            f"Question: {message}\n\nHelp-center sections:\n{context}"}],
+-                           trace, deadline, stream=True, on_chunk=on_chunk)
++        try:
++            result = self.call("drafter", versions, [*history, {"role": "user", "content":
++                                                                f"Question: {message}\n\nHelp-center sections:\n"
++                                                                f"{context}"}],
++                               trace, deadline, stream=True, on_chunk=on_chunk)
++        except llm.LLMError as error:
++            if shown:
++                raise
++            trace.span("degraded", error=error.code)
++            return f"{FIXED_DEGRADED} {', '.join(s['id'] for s in sections)}", "degraded", [s["id"] for s in sections]
+         trace.span("check")
+         parsed, problem = parse_answer(result["content"])
+         problems = [problem] if problem else check_answer(parsed, sections)
+@@ -193,9 +218,13 @@
+             return FIXED_HANDOVER, "handed_over", []
+         records = "\n".join(f"{describe_charge(c)} | refunded: {'yes' if statuses[c['id']]['refunded'] else 'no'}"
+                             for c in duplicated)
+-        result = self.call("explainer", versions, [{"role": "user", "content":
+-                                                    f"Question: {message}\n\nBilling records:\n{records}"}], trace,
+-                           deadline)
++        try:
++            result = self.call("explainer", versions, [{"role": "user", "content":
++                                                        f"Question: {message}\n\nBilling records:\n{records}"}],
++                               trace, deadline)
++        except llm.LLMError as error:
++            trace.span("held", error=error.code)
++            return FIXED_HELD, "held", []
+         trace.span("check")
+         parsed, problem = parse_json(result["content"], ["answer"])
+         problems = [problem] if problem else check_values(parsed["answer"], records)
+@@ -228,7 +257,11 @@
+         messages = [{"role": "user", "content": f"Today is {self.today()}.\nQuestion: {message}"}]
+         seen = []
+         for _ in range(self.settings["max_agent_calls"]):
+-            result = self.call("agent", versions, messages, trace, deadline)
++            try:
++                result = self.call("agent", versions, messages, trace, deadline)
++            except llm.LLMError as error:
++                trace.span("held", error=error.code)
++                return FIXED_HELD, "held", []
+             step, problem = parse_json(result["content"], ["action"])
+             if problem:
+                 trace.span("decide", problems=[problem])
+--- stage-06/settings.json
++++ stage-07/settings.json
+@@ -13,7 +13,7 @@
+     "explainer": "v1",
+     "agent": "v1"
+   },
+-  "sdk_max_retries": 2,
++  "sdk_max_retries": 0,
+   "call_timeout_s": 30,
+   "retrieval": {
+     "k": 3,
+@@ -26,10 +26,6 @@
+     "requests": 10,
+     "window_s": 60
+   },
+-  "handler_retry": {
+-    "attempts": 3,
+-    "backoff_s": 1.0
+-  },
+   "fallback_reply": "The assistant is switched off for a moment. Please use the contact form, and our team will reply by email.",
+   "contact_form": "https://support.example.invalid/contact",
+   "content_retention_days": 30,
+@@ -39,5 +35,22 @@
+   "auto_refund_limit_cents": 0,
+   "refund_timeout_s": 30,
+   "chat_deadline_s": 10,
+-  "run_budget_calls": 8
++  "run_budget_calls": 8,
++  "gateway": {
++    "max_attempts": 2,
++    "backoff_s": 0.5,
++    "breaker": {
++      "failures": 4,
++      "open_s": 30
++    }
++  },
++  "recovery": {
++    "ramp": {
++      "start": 1,
++      "step": 1,
++      "end": 10
++    },
++    "retry_base_s": 10,
++    "jitter_s": 10
++  }
+ }
+--- stage-06/store.py
++++ stage-07/store.py
+@@ -8,6 +8,9 @@
+ - Approvals: a refund waiting for a person, the evidence they see, their decision, and the outcome. At most one
+   open approval (pending, approved, or unknown) per charge, enforced by a partial unique index.
+ - The ledger: one row per model call, with its tags, tokens, price and outcome.
++- Admission after an outage (since stage 7, PROTOCOL-ADDENDUM-2.md): the pause the provider asked for (until its
++  rate-limit window resets), and the ramp of chat turns admitted per second after the provider recovers, counted for
++  every instance together.
+ 
+ Each instance opens its own connection. Every write is one short transaction that never waits on anything.
+ """
+@@ -28,6 +31,7 @@
+   question_ref TEXT, reply_ref TEXT, question_sha TEXT, outcome TEXT, tokens_in INTEGER, tokens_out INTEGER);
+ CREATE TABLE IF NOT EXISTS limits (user TEXT, window_start REAL, count INTEGER, PRIMARY KEY (user, window_start));
+ CREATE TABLE IF NOT EXISTS flags (name TEXT PRIMARY KEY, value TEXT);
++CREATE TABLE IF NOT EXISTS admission (name TEXT PRIMARY KEY, value TEXT);
+ CREATE TABLE IF NOT EXISTS approvals (id TEXT PRIMARY KEY, conversation_id TEXT, customer TEXT, charge_id TEXT,
+   amount_cents INTEGER, action TEXT, action_sha256 TEXT, evidence TEXT, status TEXT, created_at REAL,
+   decided_at REAL, decided_by TEXT, result TEXT);
+@@ -152,6 +156,90 @@
+     def set_flag(self, name, value):
+         self.tx([("INSERT INTO flags VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value",
+                   (name, value))])
++
++    # -- admission after an outage ---------------------------------------------------------------------------------------
++    def _admission(self, name):
++        row = self.db.execute("SELECT value FROM admission WHERE name = ?", (name,)).fetchone()
++        return json.loads(row["value"]) if row else None
++
++    def _set_admission(self, name, value):
++        if value is None:
++            self.db.execute("DELETE FROM admission WHERE name = ?", (name,))
++        else:
++            self.db.execute("INSERT INTO admission VALUES (?, ?) ON CONFLICT(name) DO UPDATE SET value = excluded.value",
++                            (name, json.dumps(value, sort_keys=True)))
++
++    def pause_left(self):
++        """Seconds until the provider's rate-limit window resets, if a call was refused for it; else 0."""
++        until = self._admission("pause_until")
++        return max(0.0, until - self.now()) if until is not None else 0.0
++
++    def rate_limited(self, until, ramp):
++        """The provider refused a call until `until`: pause every instance until then, and halve the ramp (or start
++        one at the end of the pause)."""
++        self.db.execute("BEGIN IMMEDIATE")
++        try:
++            self._set_admission("pause_until", max(until, self._admission("pause_until") or 0.0))
++            state = self._admission("ramp")
++            second = int(self.now())
++            if state is None:
++                state = {"from": until, "rate": ramp["start"], "rate_at": int(until), "second": None, "admitted": 0}
++            else:
++                # halve now; grow again only once the pause is over
++                state.update(rate=max(1, self._ramp_rate(state, second, ramp) // 2), rate_at=max(second, int(until)))
++            self._set_admission("ramp", state)
++            self.db.execute("COMMIT")
++        except Exception:
++            self.db.execute("ROLLBACK")
++            raise
++
++    def recovered(self, ramp):
++        """A breaker closed after being open: start the ramp now, unless one is already running."""
++        self.db.execute("BEGIN IMMEDIATE")
++        try:
++            if self._admission("ramp") is None:
++                now = self.now()
++                self._set_admission("ramp", {"from": now, "rate": ramp["start"], "rate_at": int(now), "second": None,
++                                             "admitted": 0})
++            self.db.execute("COMMIT")
++        except Exception:
++            self.db.execute("ROLLBACK")
++            raise
++
++    @staticmethod
++    def _ramp_rate(state, second, ramp):
++        return state["rate"] + ramp["step"] * max(0, second - state["rate_at"])
++
++    def admit_turn(self, ramp):
++        """Admit one chat turn to the model path, or not: (admitted, seconds until the pause ends)."""
++        now = self.now()
++        self.db.execute("BEGIN IMMEDIATE")
++        try:
++            until = self._admission("pause_until")
++            if until is not None and now < until:
++                self.db.execute("COMMIT")
++                return False, until - now
++            state = self._admission("ramp")
++            if state is None or now < state["from"]:
++                self.db.execute("COMMIT")
++                return True, 0.0
++            second = int(now)
++            rate = self._ramp_rate(state, second, ramp)
++            if rate >= ramp["end"]:
++                self._set_admission("ramp", None)
++                self.db.execute("COMMIT")
++                return True, 0.0
++            if state["second"] != second:
++                state.update(second=second, admitted=0)
++            admitted = state["admitted"] < rate
++            if admitted:
++                state["admitted"] += 1
++            self._set_admission("ramp", state)
++            self.db.execute("COMMIT")
++            return admitted, 0.0
++        except Exception:
++            self.db.execute("ROLLBACK")
++            raise
+ 
+     # -- approvals -------------------------------------------------------------------------------------------------------
+     def open_approval(self, charge_id):

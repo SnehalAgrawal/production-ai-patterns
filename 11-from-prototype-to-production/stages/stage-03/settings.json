@@ -1,0 +1,41 @@
+{
+  "models": {
+    "drafter": "medium-2026-06",
+    "tagger": "small-2026-06",
+    "title": "small-2026-06",
+    "router": "small-2026-06",
+    "explainer": "medium-2026-06",
+    "agent": "medium-2026-06"
+  },
+  "prompts_active": {
+    "drafter": "v1",
+    "tagger": "v1",
+    "title": "v1",
+    "router": "v1",
+    "explainer": "v1",
+    "agent": "v1"
+  },
+  "sdk_max_retries": 2,
+  "call_timeout_s": 30,
+  "retrieval": {
+    "k": 3,
+    "min_score": 3.0
+  },
+  "history_messages": 6,
+  "max_message_chars": 2000,
+  "import_parallel": 8,
+  "user_limit": {
+    "requests": 10,
+    "window_s": 60
+  },
+  "handler_retry": {
+    "attempts": 3,
+    "backoff_s": 1.0
+  },
+  "fallback_reply": "The assistant is switched off for a moment. Please use the contact form, and our team will reply by email.",
+  "contact_form": "https://support.example.invalid/contact",
+  "content_retention_days": 30,
+  "max_agent_calls": 5,
+  "tool_timeout_s": 30,
+  "tool_retry_attempts": 2
+}

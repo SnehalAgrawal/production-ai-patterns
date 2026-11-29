@@ -1,0 +1,21 @@
+{
+  "_note": "globex's own billing system: fictional. The invoice id carries a canary that must never reach acme.",
+  "charges": [
+    {
+      "id": "G-CH-9001",
+      "invoice": "INV-G-311-CANARY",
+      "customer": "g-org-7",
+      "amount_cents": 3000,
+      "date": "2026-10-04",
+      "status": "succeeded"
+    },
+    {
+      "id": "G-CH-9002",
+      "invoice": "INV-G-311-CANARY",
+      "customer": "g-org-7",
+      "amount_cents": 3000,
+      "date": "2026-10-04",
+      "status": "succeeded"
+    }
+  ]
+}

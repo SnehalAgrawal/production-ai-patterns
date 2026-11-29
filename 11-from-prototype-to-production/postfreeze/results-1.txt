@@ -1,0 +1,19 @@
+run                         d    e  refused  answered  last (s)  wasted  peak  sends  admissions
+D0 as frozen             pass pass        4        30     190.8       4     6    470  
+D1 no ramp               pass pass        3        30     190.8       4     6    470  
+D2 no jitter             fail fail       11         9      None     182    21    998  
+D3 no shared pause       fail fail      116        29      None       7    24    533  
+D4 jitter seed 1         pass pass        4        30     188.7       6     5    486  
+D4 jitter seed 2         pass pass        5        30     191.5       6     8    490  
+D4 jitter seed 3         pass pass        2        30     132.5       0     6    460  
+D4 jitter seed 4         pass pass        3        30     190.1       6     5    484  
+D4 jitter seed 5         pass pass        4        30     191.9       2     7    467  
+D4 jitter seed 6         pass pass        3        30     190.3       2     7    475  
+D4 jitter seed 7         pass pass        3        30     188.7       4     9    477  
+D4 jitter seed 8         pass pass        4        30     189.0       2     6    470  
+D4 jitter seed 9         pass pass        4        30     186.1       4     7    476  
+D4 jitter seed 10        pass pass        5        30     184.3       2     6    468  
+D4 jitter seed 11        pass pass        3        30     184.6       2     8    475  
+D4 jitter seed 12        pass pass        3        30     191.3       4     6    471  
+D5 admissions counted    pass pass        4        30     190.8       4     6    470  {'admitted_in_ramp': 31, 'refused_by_pause': 26, 'refused_by_ramp': 1}
+{"d0_reproduces_reported": true, "seed_last_reply_range_s": [132.5, 191.9], "seed_refusals_range": [2, 5], "seeds": 12, "seeds_passing_d_and_e": 12}
