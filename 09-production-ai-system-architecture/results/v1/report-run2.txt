@@ -1,0 +1,89 @@
+PASS  A1 http, status, route
+PASS  A1 provider calls, ledger
+PASS  A1 failed-payments section retrieved and cited
+PASS  A1 run names prompt, index and tool schema versions
+PASS  A1 elapsed (fake clock)
+PASS  A2 http, status, route
+PASS  A2 provider calls
+PASS  A2 tools
+PASS  A2 approval
+PASS  A2 refunds, elapsed
+PASS  A2 component order
+PASS  A3 approval accepted, job queued
+PASS  A3 job after one worker pass
+PASS  A3 refunds, approval
+PASS  B1 responses
+PASS  B2 responses
+PASS  B3 responses
+PASS  B4 one user's six requests
+PASS  B4 Retry-After present, other user served
+PASS  B1 runs, provider calls, one request record each
+PASS  B2 runs, provider calls, one request record each
+PASS  B3 runs, provider calls, one request record each
+PASS  C1 http, status, provider calls
+PASS  C1 ledger
+PASS  C1 answering model
+PASS  C2
+PASS  C3 with propagation
+PASS  C3 without propagation
+PASS  C4 help-center question
+PASS  C4 billing question
+PASS  C5a
+PASS  C5b
+PASS  C6
+PASS  C7
+PASS  C8 index version differs from A1's
+PASS  C8a
+PASS  C8b
+PASS  C8c
+PASS  C8c tools
+PASS  C8c no payments call, no other customer's data returned
+PASS  D1 shared: batch in the first window
+PASS  D1 shared: chat
+PASS  D1 quota: batch in the first window
+PASS  D1 quota: deferral used no attempt
+PASS  D1 quota: chat
+PASS  D1 quota: totals
+PASS  E2 after crash
+PASS  E2 final
+PASS  E3 billing.after_commit key: after crash
+PASS  E3 billing.after_commit key: final
+PASS  E3 billing.after_commit lookup: after crash
+PASS  E3 billing.after_commit lookup: final
+PASS  E3 billing.after_commit none: after crash
+PASS  E3 billing.after_commit none: final
+PASS  E3 worker.before_complete key: after crash
+PASS  E3 worker.before_complete key: final
+PASS  E3 worker.before_complete lookup: after crash
+PASS  E3 worker.before_complete lookup: final
+PASS  E3 worker.before_complete none: after crash
+PASS  E3 worker.before_complete none: final
+PASS  E4 key
+PASS  E4 lookup
+PASS  E4 none
+PASS  E4 key: A's call replayed
+PASS  E5 batch submitted twice
+PASS  E5 approval decided twice
+PASS  E5 resubmitting the execution job
+PASS  E6 attempts
+PASS  E6 dead letter
+PASS  E6 after requeue
+PASS  E7
+PASS  F1 runs with drafter v2
+PASS  F1 ledger by drafter prompt version
+PASS  F2 day 1: the wrong answer passed every runtime check
+PASS  F2 full: passages, model output, tool results in the record
+PASS  F2 full: the cited section has the third retry
+PASS  F2 full: refund status the model saw on day 1
+PASS  F2 summary: no passage text or tool results
+PASS  F2 summary: passages rebuilt from the retained index match
+PASS  F2 summary: refund status on day 2
+PASS  F2 question text in logs (both modes)
+PASS  F3 provider calls missing from the ledger
+PASS  F3 side door touched no quota
+PASS  F3 architecture check names the side door
+PASS  G1 runtime checks: held, shipped
+PASS  G1 labels: shipped correct, wrong
+PASS  G1 the held reply was the unsupported value
+
+87 of 87 checks passed (20261129T040336Z)

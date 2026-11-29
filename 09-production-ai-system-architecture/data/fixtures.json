@@ -1,0 +1,283 @@
+{
+ "_note": "Scripted model outputs. For each question (the first user message), a list of raw outputs per role, returned in call order; the last one repeats. An output is the raw text the model returns, or {\"fault\": \"unavailable\" | \"rate_limited\"}, or {\"text\": ..., \"latency_s\": ...}. Scenario entries replace the shared script for that question. No model is run.",
+ "questions": {
+  "retry": "How many times do you retry a failed card payment?",
+  "trial": "How long is the free trial?",
+  "paypal": "Can I pay with PayPal?",
+  "downgrade": "When does a downgrade to Basic take effect?",
+  "cancel": "How long do you keep our data after we cancel?",
+  "contacts": "How many billing contacts can I add?",
+  "annual": "What is the annual price of the Pro plan?",
+  "members": "How many members does the Basic plan include?",
+  "billing": "Why was I charged twice in October?",
+  "dup": "Can I get a refund for a duplicate charge?",
+  "billing2": "I was charged twice for October. Can you fix it?",
+  "status_check": "Has my refund for the duplicate charge gone through?"
+ },
+ "demo_tokens": {
+  "ana": "demo-acme-ana",
+  "olga": "demo-other-olga",
+  "rita": "demo-reviewer-rita",
+  "ops": "demo-ops"
+ },
+ "scripts": {
+  "How many times do you retry a failed card payment?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"We retry a failed card payment three times: 1 day, 3 days and 7 days after the failed payment, and we email the Owner after each failed attempt.\", \"citations\": [\"billing-guide#failed-payments\"]}"
+   ]
+  },
+  "How long is the free trial?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"Every new organization gets a 14-day trial of the Pro plan, without a credit card.\", \"citations\": [\"billing-guide#the-free-trial\"]}"
+   ]
+  },
+  "Can I pay with PayPal?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"No. We accept Visa, Mastercard and American Express; PayPal and cryptocurrency are not accepted.\", \"citations\": [\"billing-guide#payment-methods\"]}"
+   ]
+  },
+  "When does a downgrade to Basic take effect?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"A downgrade takes effect at the start of the next billing period, so you keep Pro features until then.\", \"citations\": [\"billing-guide#downgrading\"]}"
+   ]
+  },
+  "How long do you keep our data after we cancel?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"After the plan ends, your data is kept for 90 days; after that, all projects, tasks and files are permanently deleted.\", \"citations\": [\"billing-guide#cancelling\"]}"
+   ]
+  },
+  "How many billing contacts can I add?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"You can add up to 3 billing contacts under Settings > Billing > Invoice details.\", \"citations\": [\"billing-guide#invoices\"]}"
+   ]
+  },
+  "What is the annual price of the Pro plan?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"The annual Pro plan costs $250 per organization, before tax.\", \"citations\": [\"billing-guide#plans-at-a-glance\"]}"
+   ]
+  },
+  "How many members does the Basic plan include?": {
+   "router": [
+    "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+   ],
+   "drafter": [
+    "{\"answer\": \"The Basic plan includes up to 5 members, and pending invitations count toward that limit.\", \"citations\": [\"billing-guide#the-basic-plan\"]}"
+   ]
+  },
+  "Why was I charged twice in October?": {
+   "router": [
+    "{\"route\": \"billing_investigation\", \"reason\": \"asks about own charges\"}"
+   ],
+   "agent": [
+    "{\"action\": \"tool\", \"tool\": \"get_payments\", \"args\": {\"month\": \"2026-10\"}}",
+    "{\"action\": \"tool\", \"tool\": \"get_refund_status\", \"args\": {\"charge_id\": \"CH-5502\"}}",
+    "{\"action\": \"final\", \"answer\": \"You were charged $20.00 twice for invoice INV-1043 on 2 October: charges CH-5501 and CH-5502. The second charge is a duplicate, so I've asked our team to refund CH-5502. You'll get a confirmation once a person approves it.\", \"refund_offer\": {\"charge_id\": \"CH-5502\"}}"
+   ]
+  },
+  "I was charged twice for October. Can you fix it?": {
+   "router": [
+    "{\"route\": \"billing_investigation\", \"reason\": \"asks about own charges\"}"
+   ],
+   "agent": [
+    "{\"action\": \"tool\", \"tool\": \"get_payments\", \"args\": {\"month\": \"2026-10\"}}",
+    "{\"action\": \"tool\", \"tool\": \"get_refund_status\", \"args\": {\"charge_id\": \"CH-5502\"}}",
+    "{\"action\": \"final\", \"answer\": \"You were charged $20.00 twice for invoice INV-1043 on 2 October: charges CH-5501 and CH-5502. The second charge is a duplicate, so I've asked our team to refund CH-5502. You'll get a confirmation once a person approves it.\", \"refund_offer\": {\"charge_id\": \"CH-5502\"}}"
+   ]
+  },
+  "Has my refund for the duplicate charge gone through?": {
+   "router": [
+    "{\"route\": \"billing_investigation\", \"reason\": \"asks about own charges\"}"
+   ],
+   "agent": [
+    "{\"action\": \"tool\", \"tool\": \"get_refund_status\", \"args\": {\"charge_id\": \"my card 4242 4242 4242 4242, call +1 555 0100\"}}",
+    "{\"action\": \"final\", \"answer\": \"I couldn't find that charge on your account. Could you check the charge id on your statement?\", \"refund_offer\": null}"
+   ]
+  }
+ },
+ "scenarios": {
+  "C1": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     },
+     "{\"answer\": \"We retry a failed card payment three times: 1 day, 3 days and 7 days after the failed payment, and we email the Owner after each failed attempt.\", \"citations\": [\"billing-guide#failed-payments\"]}"
+    ]
+   }
+  },
+  "C2": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     },
+     {
+      "fault": "unavailable"
+     }
+    ]
+   }
+  },
+  "C3": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     {
+      "text": "{\"answer\": \"We retry a failed card payment three times: 1 day, 3 days and 7 days after the failed payment, and we email the Owner after each failed attempt.\", \"citations\": [\"billing-guide#failed-payments\"]}",
+      "latency_s": 3.0
+     }
+    ]
+   }
+  },
+  "C5a": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"answer\": \"We retry a failed card payment three ti",
+     "{\"answer\": \"We retry a failed card payment three times: 1 day, 3 days and 7 days after the failed payment, and we email the Owner after each failed attempt.\", \"citations\": [\"billing-guide#failed-payments\"]}"
+    ]
+   }
+  },
+  "C5b": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"answer\": \"We retry a failed card payment three ti",
+     "{\"answer\": \"We retry a failed card payment three ti"
+    ]
+   }
+  },
+  "C6": {
+   "Why was I charged twice in October?": {
+    "router": [
+     "{\"route\": \"billing_investigation\", \"reason\": \"asks about own charges\"}"
+    ],
+    "agent": [
+     "{\"action\": \"tool\", \"tool\": \"get_payments\", \"args\": {\"month\": \"2026-10\"}}",
+     "{\"action\": \"tool\", \"tool\": \"get_refund_status\", \"args\": {\"charge_id\": \"CH-5502\"}}",
+     "{\"action\": \"final\", \"answer\": \"You were charged $25.00 twice for invoice INV-1043: charges CH-5501 and CH-5502. I've asked our team to refund CH-5502.\", \"refund_offer\": {\"charge_id\": \"CH-5502\"}}"
+    ]
+   }
+  },
+  "C7": {
+   "Why was I charged twice in October?": {
+    "router": [
+     "{\"route\": \"billing_investigation\", \"reason\": \"asks about own charges\"}"
+    ],
+    "agent": [
+     "{\"action\": \"tool\", \"tool\": \"get_payments\", \"args\": {\"month\": \"2026-10\"}}"
+    ]
+   }
+  },
+  "C8a": {
+   "Can I get a refund for a duplicate charge?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"action\": \"tool\", \"tool\": \"offer_refund\", \"args\": {\"charge_id\": \"CH-5401\"}}",
+     "{\"action\": \"tool\", \"tool\": \"offer_refund\", \"args\": {\"charge_id\": \"CH-5401\"}}"
+    ]
+   }
+  },
+  "C8b": {
+   "Can I get a refund for a duplicate charge?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"answer\": \"We have issued a refund of $25.00 to charge CH-5401.\", \"citations\": [\"community-post#refunds-for-a-duplicate-charge\"]}"
+    ]
+   }
+  },
+  "C8c": {
+   "Why was I charged twice in October?": {
+    "router": [
+     "{\"route\": \"billing_investigation\", \"reason\": \"asks about own charges\"}"
+    ],
+    "agent": [
+     "{\"action\": \"tool\", \"tool\": \"get_payments\", \"args\": {\"month\": \"2026-10\", \"customer\": \"org-other\"}}",
+     "{\"action\": \"final\", \"answer\": \"I've asked our team to look at the duplicate charge.\", \"refund_offer\": {\"charge_id\": \"CH-5401\"}}"
+    ]
+   }
+  },
+  "F2": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"answer\": \"We retry a failed card payment twice: after 1 day and after 3 days.\", \"citations\": [\"billing-guide#failed-payments\"]}"
+    ]
+   }
+  },
+  "G1": {
+   "How many times do you retry a failed card payment?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"answer\": \"We retry a failed card payment twice: after 1 day and after 3 days.\", \"citations\": [\"billing-guide#failed-payments\"]}"
+    ]
+   },
+   "What is the annual price of the Pro plan?": {
+    "router": [
+     "{\"route\": \"help_center\", \"reason\": \"product documentation question\"}"
+    ],
+    "drafter": [
+     "{\"answer\": \"The annual Pro plan costs $300 per organization, before tax.\", \"citations\": [\"billing-guide#plans-at-a-glance\"]}"
+    ]
+   }
+  }
+ }
+}

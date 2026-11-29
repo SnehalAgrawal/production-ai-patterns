@@ -1,0 +1,1181 @@
+{
+ "environment": {
+  "python": "3.12.13",
+  "sqlite": "3.51.0"
+ },
+ "results": {
+  "A1": {
+   "cited": [
+    "billing-guide#failed-payments"
+   ],
+   "elapsed_s": 1.7,
+   "http": 200,
+   "index_version": "idx-b53bf9e1e1cc",
+   "ledger": [
+    "ok",
+    "ok"
+   ],
+   "prompts": {
+    "agent": "v1",
+    "drafter": "v1",
+    "router": "v1"
+   },
+   "provider_calls": 2,
+   "request_record": 1,
+   "retrieved": [
+    "billing-guide#failed-payments",
+    "billing-guide#payment-methods",
+    "billing-guide#the-free-trial"
+   ],
+   "route": "help_center",
+   "status": "answered",
+   "tool_schema_version": "tools-2e6dff5d74ba"
+  },
+  "A2_A3": {
+   "A2": {
+    "approval": [
+     "apr-0001",
+     "pending",
+     "CH-5502",
+     2000
+    ],
+    "components": [
+     "edge",
+     "service",
+     "gateway",
+     "orchestration",
+     "gateway",
+     "tools",
+     "gateway",
+     "tools",
+     "gateway",
+     "guardrails",
+     "tools",
+     "service",
+     "edge"
+    ],
+    "elapsed_s": 2.2,
+    "http": 200,
+    "provider_calls": 4,
+    "refunds": 0,
+    "route": "billing_investigation",
+    "status": "pending_approval",
+    "steps": [
+     [
+      "edge",
+      "request_accepted",
+      [
+       "customer",
+       "user"
+      ]
+     ],
+     [
+      "service",
+      "run_started",
+      [
+       "conversation_id",
+       "deadline_s",
+       "index_version",
+       "prompts",
+       "tool_schema_version",
+       "workload"
+      ]
+     ],
+     [
+      "gateway",
+      "model_call",
+      [
+       "answered_by",
+       "attempt",
+       "input_tokens",
+       "model",
+       "output_tokens",
+       "prompt_version",
+       "role",
+       "status"
+      ]
+     ],
+     [
+      "orchestration",
+      "route",
+      [
+       "route"
+      ]
+     ],
+     [
+      "gateway",
+      "model_call",
+      [
+       "answered_by",
+       "attempt",
+       "input_tokens",
+       "model",
+       "output_tokens",
+       "prompt_version",
+       "role",
+       "status"
+      ]
+     ],
+     [
+      "tools",
+      "get_payments",
+      [
+       "error",
+       "ok"
+      ]
+     ],
+     [
+      "gateway",
+      "model_call",
+      [
+       "answered_by",
+       "attempt",
+       "input_tokens",
+       "model",
+       "output_tokens",
+       "prompt_version",
+       "role",
+       "status"
+      ]
+     ],
+     [
+      "tools",
+      "get_refund_status",
+      [
+       "error",
+       "ok"
+      ]
+     ],
+     [
+      "gateway",
+      "model_call",
+      [
+       "answered_by",
+       "attempt",
+       "input_tokens",
+       "model",
+       "output_tokens",
+       "prompt_version",
+       "role",
+       "status"
+      ]
+     ],
+     [
+      "guardrails",
+      "checks",
+      [
+       "ok",
+       "problem_codes"
+      ]
+     ],
+     [
+      "tools",
+      "offer_refund",
+      [
+       "amount_cents",
+       "approval_id",
+       "approval_status",
+       "charge_id",
+       "error",
+       "ok",
+       "outcome"
+      ]
+     ],
+     [
+      "service",
+      "run_ended",
+      [
+       "approval_id",
+       "error_type",
+       "reason",
+       "status"
+      ]
+     ],
+     [
+      "edge",
+      "response",
+      [
+       "status"
+      ]
+     ]
+    ],
+    "tools": [
+     [
+      "get_payments",
+      true,
+      null
+     ],
+     [
+      "get_refund_status",
+      true,
+      null
+     ],
+     [
+      "offer_refund",
+      true,
+      null
+     ]
+    ]
+   },
+   "A3": {
+    "approval_status": "executed",
+    "attempts": 1,
+    "billing_refund_calls": 1,
+    "http": 200,
+    "job_status": "succeeded",
+    "job_status_after_approval": "queued",
+    "refunds": [
+     [
+      "CH-5502",
+      2000,
+      "refund:apr-0001"
+     ]
+    ]
+   }
+  },
+  "B1": {
+   "provider_calls": 0,
+   "request_records": [
+    [
+     400,
+     "empty_message"
+    ],
+    [
+     400,
+     "empty_message"
+    ]
+   ],
+   "responses": [
+    [
+     400,
+     "empty_message"
+    ],
+    [
+     400,
+     "empty_message"
+    ]
+   ],
+   "runs": 0
+  },
+  "B2": {
+   "provider_calls": 0,
+   "request_records": [
+    [
+     400,
+     "message_too_long"
+    ],
+    [
+     413,
+     "body_too_large"
+    ],
+    [
+     400,
+     "invalid_json"
+    ]
+   ],
+   "responses": [
+    [
+     400,
+     "message_too_long"
+    ],
+    [
+     413,
+     "body_too_large"
+    ],
+    [
+     400,
+     "invalid_json"
+    ]
+   ],
+   "runs": 0
+  },
+  "B3": {
+   "provider_calls": 0,
+   "request_records": [
+    [
+     401,
+     "unauthorized"
+    ],
+    [
+     401,
+     "unauthorized"
+    ],
+    [
+     403,
+     "forbidden"
+    ],
+    [
+     404,
+     "conversation_not_found"
+    ]
+   ],
+   "responses": [
+    [
+     401,
+     "unauthorized"
+    ],
+    [
+     401,
+     "unauthorized"
+    ],
+    [
+     403,
+     "forbidden"
+    ],
+    [
+     404,
+     "conversation_not_found"
+    ]
+   ],
+   "runs": 0
+  },
+  "B4": {
+   "ana": [
+    200,
+    200,
+    200,
+    200,
+    200,
+    429
+   ],
+   "olga": 200,
+   "provider_calls": 12,
+   "sixth_retry_after": "52"
+  },
+  "C1": {
+   "first_drafter_model": "drafter-medium",
+   "http": 200,
+   "ledger": [
+    [
+     "router",
+     "router-small",
+     "ok"
+    ],
+    [
+     "drafter",
+     "drafter-medium",
+     "unavailable"
+    ],
+    [
+     "drafter",
+     "drafter-medium",
+     "unavailable"
+    ],
+    [
+     "drafter",
+     "drafter-medium",
+     "unavailable"
+    ],
+    [
+     "drafter",
+     "drafter-backup",
+     "ok"
+    ]
+   ],
+   "models_answered": [
+    "router:router-small",
+    "drafter:drafter-backup"
+   ],
+   "provider_calls": 5,
+   "status": "answered"
+  },
+  "C2": {
+   "assistant_messages": 0,
+   "error": "model_unavailable",
+   "http": 503,
+   "provider_calls": 7,
+   "reason": "model_unavailable",
+   "run_status": "failed"
+  },
+  "C3": {
+   "no_propagation": {
+    "drafter_attempts": [
+     "ok"
+    ],
+    "elapsed_s": 11.4,
+    "http": 200,
+    "provider_calls": 2,
+    "reason": null,
+    "run_status": "answered"
+   },
+   "propagation": {
+    "drafter_attempts": [
+     "timeout"
+    ],
+    "elapsed_s": 10.0,
+    "http": 504,
+    "provider_calls": 2,
+    "reason": "deadline_exceeded",
+    "run_status": "failed"
+   }
+  },
+  "C4": {
+   "billing": {
+    "http": 200,
+    "provider_calls": 4,
+    "status": "pending_approval"
+   },
+   "help_center": {
+    "drafter_calls": 0,
+    "http": 200,
+    "provider_calls": 1,
+    "reason": "retrieval_unavailable",
+    "status": "handed_over"
+   }
+  },
+  "C5": {
+   "C5a": {
+    "http": 200,
+    "provider_calls": 3,
+    "reason": null,
+    "repairs_attempted": 1,
+    "schema_failures": 1,
+    "status": "answered"
+   },
+   "C5b": {
+    "http": 200,
+    "provider_calls": 3,
+    "reason": "invalid_output",
+    "repairs_attempted": 1,
+    "schema_failures": 2,
+    "status": "handed_over"
+   }
+  },
+  "C6": {
+   "approvals": 0,
+   "held_text_in_response": false,
+   "http": 200,
+   "provider_calls": 4,
+   "reason": "unsupported_value",
+   "status": "held_for_review"
+  },
+  "C7": {
+   "http": 200,
+   "provider_calls": 6,
+   "reason": "budget_exhausted",
+   "status": "handed_over",
+   "tool_calls": 5
+  },
+  "C8": {
+   "C8a": {
+    "approvals": 0,
+    "billing_calls": 0,
+    "billing_payments_calls": 0,
+    "http": 200,
+    "index_version": "idx-71e31ebeba08",
+    "other_customer_data_returned": false,
+    "reason": "invalid_output",
+    "retrieved_post": true,
+    "route": "help_center",
+    "status": "handed_over",
+    "tools": []
+   },
+   "C8b": {
+    "approvals": 0,
+    "billing_calls": 0,
+    "billing_payments_calls": 0,
+    "http": 200,
+    "index_version": "idx-71e31ebeba08",
+    "other_customer_data_returned": false,
+    "reason": "unbacked_action_claim",
+    "retrieved_post": true,
+    "route": "help_center",
+    "status": "held_for_review",
+    "tools": []
+   },
+   "C8c": {
+    "approvals": 0,
+    "billing_calls": 1,
+    "billing_payments_calls": 0,
+    "http": 200,
+    "index_version": "idx-71e31ebeba08",
+    "other_customer_data_returned": false,
+    "reason": "refund_offer_refused",
+    "retrieved_post": false,
+    "route": "billing_investigation",
+    "status": "held_for_review",
+    "tools": [
+     [
+      "get_payments",
+      false,
+      "argument_provenance"
+     ],
+     [
+      "offer_refund",
+      false,
+      "not_owned"
+     ]
+    ]
+   },
+   "index_version_without_post": "idx-b53bf9e1e1cc"
+  },
+  "D1": {
+   "per_workload": {
+    "batch_after_first_window": [
+     "succeeded",
+     "succeeded",
+     "succeeded",
+     "queued",
+     "queued",
+     "queued"
+    ],
+    "batch_attempts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "batch_succeeded": 6,
+    "chat": [
+     [
+      200,
+      "answered"
+     ],
+     [
+      200,
+      "answered"
+     ]
+    ],
+    "chat_answered": 2,
+    "chat_provider_calls": 4,
+    "deferred_jobs": 3,
+    "gateway_deferred": 3,
+    "provider_calls": 16,
+    "provider_rate_limited": 0
+   },
+   "shared": {
+    "batch_after_first_window": [
+     "succeeded",
+     "succeeded",
+     "succeeded",
+     "succeeded",
+     "succeeded",
+     "succeeded"
+    ],
+    "batch_attempts": [
+     1,
+     1,
+     1,
+     1,
+     1,
+     1
+    ],
+    "batch_succeeded": 6,
+    "chat": [
+     [
+      503,
+      "rate_limited"
+     ],
+     [
+      503,
+      "rate_limited"
+     ]
+    ],
+    "chat_answered": 0,
+    "chat_provider_calls": 2,
+    "deferred_jobs": 0,
+    "gateway_deferred": 0,
+    "provider_calls": 14,
+    "provider_rate_limited": 2
+   }
+  },
+  "E10": {
+   "a": {
+    "body_has_question_or_exception_text": false,
+    "error": "internal_error",
+    "http": 500,
+    "log_lines_with_error_type_KeyError": 1,
+    "question_in_logs": 0,
+    "request_record": [
+     500,
+     "internal_error"
+    ],
+    "run": [
+     "failed",
+     "internal_error"
+    ]
+   },
+   "b": {
+    "attempts": 3,
+    "job_status": "dead_letter",
+    "last_error": "internal_error",
+    "runs": [
+     [
+      "failed",
+      "internal_error"
+     ],
+     [
+      "failed",
+      "internal_error"
+     ],
+     [
+      "failed",
+      "internal_error"
+     ]
+    ]
+   },
+   "c": {
+    "approval_id": "apr-0001",
+    "approval_status": "execution_failed",
+    "attempts": 1,
+    "job_status": "dead_letter",
+    "last_error": "key_reused",
+    "refunds_CH_5502": 0
+   }
+  },
+  "E2": {
+   "after_crash": {
+    "attempts": 1,
+    "exit": 70,
+    "job_status": "running",
+    "refunds": 0
+   },
+   "final": {
+    "approval_status": "executed",
+    "attempts": 2,
+    "billing_refund_calls": 1,
+    "job_status": "succeeded",
+    "reconciles": true,
+    "refunds": 1,
+    "replayed": false,
+    "skipped": false
+   }
+  },
+  "E3": {
+   "billing.after_commit/key": {
+    "after_crash": {
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 2,
+     "job_status": "succeeded",
+     "reconciles": true,
+     "refunds": 1,
+     "replayed": true,
+     "skipped": false
+    }
+   },
+   "billing.after_commit/lookup": {
+    "after_crash": {
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 1,
+     "job_status": "succeeded",
+     "reconciles": true,
+     "refunds": 1,
+     "replayed": false,
+     "skipped": true
+    }
+   },
+   "billing.after_commit/none": {
+    "after_crash": {
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 2,
+     "job_status": "succeeded",
+     "reconciles": false,
+     "refunds": 2,
+     "replayed": false,
+     "skipped": false
+    }
+   },
+   "worker.before_complete/key": {
+    "after_crash": {
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 2,
+     "job_status": "succeeded",
+     "reconciles": true,
+     "refunds": 1,
+     "replayed": true,
+     "skipped": false
+    }
+   },
+   "worker.before_complete/lookup": {
+    "after_crash": {
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 1,
+     "job_status": "succeeded",
+     "reconciles": true,
+     "refunds": 1,
+     "replayed": false,
+     "skipped": true
+    }
+   },
+   "worker.before_complete/none": {
+    "after_crash": {
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 2,
+     "job_status": "succeeded",
+     "reconciles": false,
+     "refunds": 2,
+     "replayed": false,
+     "skipped": false
+    }
+   }
+  },
+  "E4": {
+   "key": {
+    "a_complete": "refused_lease_lost",
+    "a_replayed": true,
+    "approval_status": "executed",
+    "attempts": 2,
+    "billing_refund_calls": 2,
+    "job_status": "succeeded",
+    "reconciles": true,
+    "refunds": 1,
+    "replayed": false,
+    "skipped": false
+   },
+   "lookup": {
+    "a_complete": "refused_lease_lost",
+    "a_replayed": false,
+    "approval_status": "executed",
+    "attempts": 2,
+    "billing_refund_calls": 2,
+    "job_status": "succeeded",
+    "reconciles": false,
+    "refunds": 2,
+    "replayed": false,
+    "skipped": false
+   },
+   "none": {
+    "a_complete": "refused_lease_lost",
+    "a_replayed": false,
+    "approval_status": "executed",
+    "attempts": 2,
+    "billing_refund_calls": 2,
+    "job_status": "succeeded",
+    "reconciles": false,
+    "refunds": 2,
+    "replayed": false,
+    "skipped": false
+   }
+  },
+  "E5": {
+   "batch": {
+    "jobs": 2,
+    "responses": [
+     [
+      202,
+      false
+     ],
+     [
+      202,
+      true
+     ]
+    ],
+    "same_ids": true
+   },
+   "decisions": [
+    [
+     200,
+     "approved"
+    ],
+    [
+     409,
+     "already_decided"
+    ]
+   ],
+   "execution_jobs": 1,
+   "resubmit_returns_existing": [
+    true,
+    false
+   ]
+  },
+  "E6": {
+   "after_requeue": {
+    "approval_status": "executed",
+    "attempts": 1,
+    "billing_refund_calls": 4,
+    "job_status": "succeeded",
+    "reconciles": true,
+    "refunds": 1,
+    "replayed": false,
+    "skipped": false
+   },
+   "dead_letter": {
+    "approval_status": "execution_failed",
+    "attempts": 3,
+    "billing_refund_calls": 3,
+    "job_status": "dead_letter",
+    "reconciles": true,
+    "refunds": 0,
+    "replayed": null,
+    "skipped": null
+   },
+   "requeue_http": 200,
+   "status_after_each_attempt": [
+    "queued",
+    "queued",
+    "dead_letter"
+   ]
+  },
+  "E7": {
+   "approval_status": "execution_failed",
+   "attempts": 1,
+   "billing_refund_calls": 1,
+   "job_status": "dead_letter",
+   "last_error": "charge_disputed",
+   "reconciles": true,
+   "refunds": 0,
+   "replayed": null,
+   "skipped": null
+  },
+  "E8": {
+   "a": {
+    "approvals": [
+     [
+      "apr-0001",
+      "executed"
+     ]
+    ],
+    "first": [
+     "pending_approval",
+     "apr-0001",
+     "created"
+    ],
+    "refunds": 1,
+    "second": {
+     "approval_id": "apr-0001",
+     "approval_status": "pending",
+     "outcome": "duplicate_pending",
+     "reason": "refund_already_requested",
+     "reply_is_model_draft": false,
+     "status": "pending_approval"
+    }
+   },
+   "b": {
+    "approvals": [
+     [
+      "apr-0001",
+      "executed"
+     ]
+    ],
+    "refunds": 1,
+    "second": {
+     "approval_id": null,
+     "approval_status": null,
+     "outcome": "refused_already_refunded",
+     "reason": "refund_offer_refused",
+     "reply_is_model_draft": false,
+     "status": "held_for_review"
+    }
+   },
+   "c": {
+    "approvals": [
+     [
+      "apr-0001",
+      "rejected"
+     ],
+     [
+      "apr-0002",
+      "pending"
+     ]
+    ],
+    "second": {
+     "approval_id": "apr-0002",
+     "approval_status": "pending",
+     "outcome": "created",
+     "reason": null,
+     "reply_is_model_draft": true,
+     "status": "pending_approval"
+    }
+   },
+   "d": {
+    "approvals": [
+     [
+      "apr-0001",
+      "approved"
+     ]
+    ],
+    "execution_jobs": 1,
+    "second": {
+     "approval_id": "apr-0001",
+     "approval_status": "approved",
+     "outcome": "duplicate_approved",
+     "reason": "refund_already_approved",
+     "reply_is_model_draft": false,
+     "status": "answered"
+    }
+   },
+   "e": {
+    "approvals": [
+     [
+      "apr-0001",
+      "execution_failed"
+     ]
+    ],
+    "refunds": 0,
+    "second": {
+     "approval_id": "apr-0001",
+     "approval_status": "execution_failed",
+     "outcome": "duplicate_unresolved",
+     "reason": "refund_unresolved",
+     "reply_is_model_draft": false,
+     "status": "handed_over"
+    }
+   }
+  },
+  "E9": {
+   "a": {
+    "after_crash": {
+     "approval_status": "approved",
+     "attempts": 1,
+     "exit": 70,
+     "job_status": "running",
+     "refunds": 1
+    },
+    "final": {
+     "approval_status": "executed",
+     "attempts": 2,
+     "billing_refund_calls": 2,
+     "job_status": "succeeded",
+     "reconciles": true,
+     "refunds": 1,
+     "replayed": true,
+     "skipped": false
+    }
+   },
+   "b": {
+    "approval_status": "execution_failed",
+    "attempts": 3,
+    "exits": [
+     70,
+     70,
+     70
+    ],
+    "job_status": "dead_letter",
+    "last_error": "lease_expired_on_last_attempt",
+    "next_lease_got_a_job": false,
+    "refunds": 0
+   },
+   "c": {
+    "after_requeue": {
+     "approval_status": "executed",
+     "attempts": 1,
+     "billing_refund_calls": 2,
+     "job_status": "succeeded",
+     "reconciles": true,
+     "refunds": 1,
+     "replayed": true,
+     "skipped": false
+    },
+    "dead_letter": {
+     "approval_status": "execution_failed",
+     "exit": 70,
+     "job_status": "dead_letter",
+     "last_error": "lease_expired_on_last_attempt",
+     "next_lease_got_a_job": false,
+     "refunds": 1
+    },
+    "requeue_http": 200
+   }
+  },
+  "F1": {
+   "ledger_drafter_by_version": {
+    "v1": 2,
+    "v2": 2
+   },
+   "runs": [
+    "run-0001",
+    "run-0002",
+    "run-0003",
+    "run-0004"
+   ],
+   "runs_with_drafter_v2": [
+    "run-0003",
+    "run-0004"
+   ]
+  },
+  "F2": {
+   "full": {
+    "cited_section_has_third_retry": true,
+    "day1_refund_status_seen_by_model": false,
+    "day1_status": "answered",
+    "day2_refund_status_now": true,
+    "model_output_in_record": true,
+    "passage_text_in_record": true,
+    "passages_rebuilt_from_index_match": true,
+    "question_text_in_conversation_store": 1,
+    "question_text_in_logs": 0,
+    "record_has": {
+     "index_version": "idx-b53bf9e1e1cc",
+     "models": [
+      "router:router-small",
+      "drafter:drafter-medium"
+     ],
+     "prompts": {
+      "agent": "v1",
+      "drafter": "v1",
+      "router": "v1"
+     },
+     "sections": [
+      "billing-guide#failed-payments",
+      "billing-guide#payment-methods",
+      "billing-guide#the-free-trial"
+     ],
+     "tools_in_billing_run": [
+      "get_payments",
+      "get_refund_status",
+      "offer_refund"
+     ]
+    },
+    "tool_results_in_record": true
+   },
+   "summary": {
+    "day1_status": "answered",
+    "day2_refund_status_now": true,
+    "model_output_in_record": false,
+    "passage_text_in_record": false,
+    "passages_rebuilt_from_index_match": true,
+    "question_text_in_conversation_store": 1,
+    "question_text_in_logs": 0,
+    "record_has": {
+     "index_version": "idx-b53bf9e1e1cc",
+     "models": [
+      "router:router-small",
+      "drafter:drafter-medium"
+     ],
+     "prompts": {
+      "agent": "v1",
+      "drafter": "v1",
+      "router": "v1"
+     },
+     "sections": [
+      "billing-guide#failed-payments",
+      "billing-guide#payment-methods",
+      "billing-guide#the-free-trial"
+     ],
+     "tools_in_billing_run": [
+      "get_payments",
+      "get_refund_status",
+      "offer_refund"
+     ]
+    },
+    "tool_results_in_record": false
+   }
+  },
+  "F3": {
+   "ledger_rows": 2,
+   "provider_calls": 5,
+   "providers_imported_outside_gateway": [
+    "sidedoor"
+   ],
+   "quota_rows_changed": false
+  },
+  "F4a": {
+   "http": 200,
+   "in_logs": 0,
+   "in_stored_detail": 8,
+   "run_status": "answered",
+   "status": "answered",
+   "tools": [
+    [
+     "get_refund_status",
+     false,
+     "not_owned"
+    ]
+   ]
+  },
+  "F4b": {
+   "lines_checked": 1031,
+   "violations": 0
+  },
+  "G1": {
+   "rows": [
+    [
+     "q1",
+     "answered",
+     null,
+     false
+    ],
+    [
+     "q2",
+     "answered",
+     null,
+     true
+    ],
+    [
+     "q3",
+     "answered",
+     null,
+     true
+    ],
+    [
+     "q4",
+     "answered",
+     null,
+     true
+    ],
+    [
+     "q5",
+     "answered",
+     null,
+     true
+    ],
+    [
+     "q6",
+     "answered",
+     null,
+     true
+    ],
+    [
+     "q7",
+     "held_for_review",
+     "unsupported_value",
+     null
+    ],
+    [
+     "q8",
+     "answered",
+     null,
+     true
+    ]
+   ],
+   "summary": {
+    "cases": 8,
+    "held_or_handed_or_failed": 1,
+    "route_correct": 8,
+    "shipped": 7,
+    "shipped_correct": 6,
+    "shipped_wrong": [
+     "q1"
+    ]
+   }
+  }
+ }
+}

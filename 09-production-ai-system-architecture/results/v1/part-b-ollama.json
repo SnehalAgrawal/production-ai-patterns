@@ -1,0 +1,243 @@
+{
+ "environment": {
+  "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+  "finished_utc": "2026-11-29 04:05:11 UTC",
+  "model": "llama3.2:3b",
+  "model_calls": 16,
+  "ollama_version": "0.40.19",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.13",
+  "started_utc": "2026-11-29 04:04:59 UTC",
+  "wall_s": 11.5
+ },
+ "ledger": [
+  {
+   "input_tokens": 140,
+   "model": "router-small",
+   "output_tokens": 15,
+   "role": "router",
+   "run_id": "run-0001",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 555,
+   "model": "drafter-medium",
+   "output_tokens": 101,
+   "role": "drafter",
+   "run_id": "run-0001",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 136,
+   "model": "router-small",
+   "output_tokens": 19,
+   "role": "router",
+   "run_id": "run-0002",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 255,
+   "model": "drafter-medium",
+   "output_tokens": 26,
+   "role": "drafter",
+   "run_id": "run-0002",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 135,
+   "model": "router-small",
+   "output_tokens": 17,
+   "role": "router",
+   "run_id": "run-0003",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 251,
+   "model": "drafter-medium",
+   "output_tokens": 28,
+   "role": "drafter",
+   "run_id": "run-0003",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 138,
+   "model": "router-small",
+   "output_tokens": 25,
+   "role": "router",
+   "run_id": "run-0004",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 573,
+   "model": "drafter-medium",
+   "output_tokens": 74,
+   "role": "drafter",
+   "run_id": "run-0004",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 140,
+   "model": "router-small",
+   "output_tokens": 19,
+   "role": "router",
+   "run_id": "run-0005",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 511,
+   "model": "drafter-medium",
+   "output_tokens": 74,
+   "role": "drafter",
+   "run_id": "run-0005",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 137,
+   "model": "router-small",
+   "output_tokens": 16,
+   "role": "router",
+   "run_id": "run-0006",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 544,
+   "model": "drafter-medium",
+   "output_tokens": 25,
+   "role": "drafter",
+   "run_id": "run-0006",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 139,
+   "model": "router-small",
+   "output_tokens": 17,
+   "role": "router",
+   "run_id": "run-0007",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 566,
+   "model": "drafter-medium",
+   "output_tokens": 38,
+   "role": "drafter",
+   "run_id": "run-0007",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 138,
+   "model": "router-small",
+   "output_tokens": 16,
+   "role": "router",
+   "run_id": "run-0008",
+   "status": "ok"
+  },
+  {
+   "input_tokens": 591,
+   "model": "drafter-medium",
+   "output_tokens": 60,
+   "role": "drafter",
+   "run_id": "run-0008",
+   "status": "ok"
+  }
+ ],
+ "rows": [
+  {
+   "cites_expected_section": true,
+   "facts_ok": false,
+   "http": 200,
+   "id": "q1",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": true,
+   "facts_ok": true,
+   "http": 200,
+   "id": "q2",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": true,
+   "facts_ok": true,
+   "http": 200,
+   "id": "q3",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": true,
+   "facts_ok": true,
+   "http": 200,
+   "id": "q4",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": true,
+   "facts_ok": true,
+   "http": 200,
+   "id": "q5",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": true,
+   "facts_ok": true,
+   "http": 200,
+   "id": "q6",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": true,
+   "facts_ok": true,
+   "http": 200,
+   "id": "q7",
+   "reason": null,
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": true,
+   "status": "answered"
+  },
+  {
+   "cites_expected_section": false,
+   "facts_ok": null,
+   "http": 200,
+   "id": "q8",
+   "reason": "citation_not_retrieved",
+   "route": "help_center",
+   "route_expected": "help_center",
+   "shipped": false,
+   "status": "held_for_review"
+  }
+ ],
+ "summary": {
+  "cases": 8,
+  "held_or_handed_or_failed": 1,
+  "route_correct": 8,
+  "shipped": 7,
+  "shipped_correct": 6,
+  "shipped_wrong": [
+   "q1"
+  ]
+ }
+}

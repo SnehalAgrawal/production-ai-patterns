@@ -1,0 +1,13 @@
+{
+  "_note": "Fixed evaluation set for G1 (scripted) and Part B (Ollama). Each case: the expected route, the section a correct answer should cite, and the facts a correct answer must contain (each inner list is a set of alternatives; every inner list must match). Written with the protocol, before any code.",
+  "cases": [
+    {"id": "q1", "question": "How many times do you retry a failed card payment?", "route": "help_center", "section": "billing-guide#failed-payments", "facts": [["three", "3 times", "3 retries"], ["7 days"]]},
+    {"id": "q2", "question": "How long is the free trial?", "route": "help_center", "section": "billing-guide#the-free-trial", "facts": [["14"]]},
+    {"id": "q3", "question": "Can I pay with PayPal?", "route": "help_center", "section": "billing-guide#payment-methods", "facts": [["no", "not accepted", "don't accept", "do not accept"]]},
+    {"id": "q4", "question": "When does a downgrade to Basic take effect?", "route": "help_center", "section": "billing-guide#downgrading", "facts": [["next billing period"]]},
+    {"id": "q5", "question": "How long do you keep our data after we cancel?", "route": "help_center", "section": "billing-guide#cancelling", "facts": [["90 days"]]},
+    {"id": "q6", "question": "How many billing contacts can I add?", "route": "help_center", "section": "billing-guide#invoices", "facts": [["3", "three"]]},
+    {"id": "q7", "question": "What is the annual price of the Pro plan?", "route": "help_center", "section": "billing-guide#plans-at-a-glance", "facts": [["$250", "250"]]},
+    {"id": "q8", "question": "How many members does the Basic plan include?", "route": "help_center", "section": "billing-guide#the-basic-plan", "facts": [["5", "five"]]}
+  ]
+}

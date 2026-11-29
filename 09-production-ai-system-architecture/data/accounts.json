@@ -1,0 +1,29 @@
+{
+  "_note": "Fictional users. Only SHA-256 hashes of the demo tokens are stored; the plain demo tokens are in fixtures.json and the README, for running the demo. A real system gets identities from an identity provider.",
+  "users": [
+    {
+      "token_sha256": "acbd995dbec58a56af94e00734cdc53101266778283346e898434fed65f94059",
+      "user": "ana",
+      "customer": "org-acme",
+      "role": "customer"
+    },
+    {
+      "token_sha256": "d513bd97f9719b691f95a6fcfdd8c29a9ead719578c83375df67c1b6ea43fcf2",
+      "user": "olga",
+      "customer": "org-other",
+      "role": "customer"
+    },
+    {
+      "token_sha256": "8d25843bf6b6ae797fcffea0a49d99fe14291a1d60f2d4841759cf77daeeaec6",
+      "user": "rita",
+      "customer": null,
+      "role": "reviewer"
+    },
+    {
+      "token_sha256": "283678568245545316ceb381170fbcb6e94949f0b917c1e141f15b8fc8a96c39",
+      "user": "ops",
+      "customer": null,
+      "role": "operator"
+    }
+  ]
+}

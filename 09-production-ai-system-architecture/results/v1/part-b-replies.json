@@ -1,0 +1,167 @@
+{
+ "_note": "Extracted after the Part B run (2026-11-29 04:04:59-04:05:11 UTC) from that run's app.db (run detail 'full'), because results/part-b-ollama.json does not keep reply text. Runs run-0001..run-0008 are eval cases q1..q8 in order.",
+ "runs": [
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#failed-payments",
+      "billing-guide#payment-methods"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"retry_policy\"}",
+    "{\"answer\": \"The number of retries for a failed card payment is not explicitly stated, but it is mentioned that the first retry occurs 1 day after the failed payment, the second retry occurs 3 days after the failed payment, and the third retry occurs 7 days after the failed payment. If the third retry also fails, the organization becomes read-only until the payment method is updated.\", \"citations\": [\"billing-guide#failed-payments\", \"billing-guide#payment-methods\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0001",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#the-free-trial"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"Free trial duration and plan details\"}",
+    "{\"answer\": \"The free trial lasts 14 days.\", \"citations\": [\"billing-guide#the-free-trial\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0002",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#payment-methods"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"Payment methods and plans\"}",
+    "{\"answer\": \"No, PayPal is not accepted as a payment method.\", \"citations\": [\"billing-guide#payment-methods\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0003",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#downgrading",
+      "billing-guide#annual-billing"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"Downgrade to Basic plan takes effect at the next billing cycle\"}",
+    "{\"answer\": \"A downgrade to Basic takes effect at the start of the next billing period, so you keep Pro features until then. On an annual plan, a downgrade takes effect when the annual period ends. There is no refund for the rest of the current period.\", \"citations\": [\"billing-guide#downgrading\", \"billing-guide#annual-billing\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0004",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#cancelling",
+      "admin-guide#1-3-data-region"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"data_retention_after_cancellation\"}",
+    "{\"answer\": \"After you cancel, your data is kept for 90 days. During this time, you can sign in, export your data, and reactivate the subscription. After 90 days, all projects, tasks, and files are permanently deleted.\", \"citations\": [\"billing-guide#cancelling\", \"admin-guide#1-3-data-region\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0005",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#invoices"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"Billing contacts information\"}",
+    "{\"answer\": \"You can add up to 3 billing contacts.\", \"citations\": [\"billing-guide#invoices\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0006",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "billing-guide#plans-at-a-glance",
+      "billing-guide#annual-billing"
+     ],
+     "ok": true,
+     "problems": []
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"product pricing and plans\"}",
+    "{\"answer\": \"The annual price of the Pro plan is $250.\", \"citations\": [\"billing-guide#plans-at-a-glance\", \"billing-guide#annual-billing\"]}"
+   ],
+   "reason": null,
+   "route": "help_center",
+   "run_id": "run-0007",
+   "status": "answered"
+  },
+  {
+   "checks": [
+    {
+     "citations": [
+      "<section id=\"billing-guide#the-basic-plan\">",
+      "<section id=\"billing-guide#plans-at-a-glance\">",
+      "<section id=\"billing-guide#the-free-trial\">"
+     ],
+     "ok": false,
+     "problems": [
+      "cites <section id=\"billing-guide#the-basic-plan\">, which was not retrieved",
+      "cites <section id=\"billing-guide#plans-at-a-glance\">, which was not retrieved",
+      "cites <section id=\"billing-guide#the-free-trial\">, which was not retrieved"
+     ]
+    }
+   ],
+   "raw_model_outputs": [
+    "{\"route\": \"help_center\", \"reason\": \"Basic plan details\"}",
+    "{\"answer\": \"The Basic plan includes up to 5 members.\", \"citations\": [\"<section id=\\\"billing-guide#the-basic-plan\\\">\", \"<section id=\\\"billing-guide#plans-at-a-glance\\\">\", \"<section id=\\\"billing-guide#the-free-trial\\\">\"]}"
+   ],
+   "reason": "citation_not_retrieved",
+   "route": "help_center",
+   "run_id": "run-0008",
+   "status": "held_for_review"
+  }
+ ]
+}

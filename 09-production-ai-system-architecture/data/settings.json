@@ -1,0 +1,21 @@
+{
+  "start_time": "2026-11-02T09:00:00Z",
+  "edge": {"max_body_bytes": 16384, "max_message_chars": 2000, "user_limit": {"requests": 5, "window_s": 60}},
+  "deadlines_s": {"chat": 10, "batch": 120},
+  "deadline_propagation": true,
+  "gateway": {
+    "max_attempts": 3,
+    "backoff_s": [0.5, 1.0],
+    "call_timeout_cap_s": 8,
+    "routes": {"router": ["router-small"], "agent": ["agent-medium"], "drafter": ["drafter-medium", "drafter-backup"]},
+    "workload_quota_mode": "per_workload",
+    "workload_quotas": {"batch": {"calls": 6, "window_s": 60}}
+  },
+  "provider": {"limit": {"calls": 20, "window_s": 60}, "latency_s": {"router": 0.4, "agent": 0.6, "drafter": 1.2}, "fault_latency_s": 0.1},
+  "retrieval": {"k": 3, "min_score": 3.0, "latency_s": 0.1},
+  "orchestration": {"max_agent_calls": 5, "history_messages": 6},
+  "jobs": {"lease_s": 30, "max_attempts": 3, "backoff_s": 5},
+  "refund_safety": "key",
+  "run_detail": "full",
+  "prompts_active": {"router": "v1", "agent": "v1", "drafter": "v1"}
+}
