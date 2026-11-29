@@ -1,0 +1,139 @@
+{
+  "v1_worlds": {
+    "a": {
+      "change": "edit_prompt_in_place"
+    },
+    "b": {
+      "change": "move_alias"
+    },
+    "c": {
+      "change": "rebuild_index",
+      "to": "kb-2026-11-24"
+    },
+    "d": {
+      "change": "redeploy_tool_server",
+      "serve": "get_invoices_reworded",
+      "reported_version": "4.12.0"
+    },
+    "e": {
+      "change": "none",
+      "invoice_override": {
+        "issued": "2026-10-27",
+        "paid": "2026-10-27"
+      }
+    },
+    "f": {
+      "change": "correct_invoice",
+      "set": {
+        "paid": "2026-10-20"
+      }
+    },
+    "g": {
+      "change": "none",
+      "misread_today": true
+    },
+    "h": {
+      "change": [
+        "move_alias",
+        "rebuild_index"
+      ],
+      "to": "kb-2026-11-24"
+    }
+  },
+  "v2": {
+    "days": [
+      "2026-11-24",
+      "2026-11-25",
+      "2026-11-26",
+      "2026-11-27"
+    ],
+    "requests_per_tenant_per_day": 5
+  },
+  "v4": {
+    "conversations": 200,
+    "turns": 4,
+    "canary_percent": 10,
+    "canary": "support-2026-11-30.3",
+    "control": "support-2026-11-24.2"
+  },
+  "v5": {
+    "rollback_date": "2026-12-02"
+  },
+  "v6": {
+    "customer": "C-1001",
+    "invoice": "INV-1002",
+    "amount": "25.00",
+    "started_on": "support-2026-11-24.2"
+  },
+  "v6g_histories": {
+    "conversations": [
+      "hist-000",
+      "hist-001",
+      "hist-002",
+      "hist-003",
+      "hist-004",
+      "hist-005",
+      "hist-006",
+      "hist-007",
+      "hist-008",
+      "hist-009",
+      "hist-010",
+      "hist-011",
+      "hist-012",
+      "hist-013",
+      "hist-014",
+      "hist-015",
+      "hist-016",
+      "hist-017",
+      "hist-018",
+      "hist-019",
+      "hist-020",
+      "hist-021",
+      "hist-022",
+      "hist-023",
+      "hist-024",
+      "hist-025",
+      "hist-026",
+      "hist-027",
+      "hist-028",
+      "hist-029",
+      "hist-030",
+      "hist-031",
+      "hist-032",
+      "hist-033",
+      "hist-034",
+      "hist-035",
+      "hist-036",
+      "hist-037",
+      "hist-038",
+      "hist-039",
+      "hist-040",
+      "hist-041",
+      "hist-042",
+      "hist-043",
+      "hist-044",
+      "hist-045",
+      "hist-046",
+      "hist-047",
+      "hist-048",
+      "hist-049"
+    ],
+    "with_issue_refund": [
+      "hist-001",
+      "hist-005",
+      "hist-009",
+      "hist-013",
+      "hist-017",
+      "hist-021",
+      "hist-025",
+      "hist-029",
+      "hist-033",
+      "hist-037",
+      "hist-041",
+      "hist-045"
+    ]
+  },
+  "v7": {
+    "date": "2026-11-29"
+  }
+}

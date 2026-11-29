@@ -1,0 +1,5 @@
+Negative control, v2 code (before the v2 freeze): scenarios.py mutated so the preflight skips the embedding model
+("if embed in retire ..." replaced by "if False:"), run in a scratch copy. The report must miss and exit 1. Exit code: 1
+
+MISSED  V5b (addendum) to .2 on 2027-02-01: refused, 'embedding model example-embed-v2 retired on 2027-01-15'  ->  {'allowed': True, 'reasons': []}
+97/98 predictions held

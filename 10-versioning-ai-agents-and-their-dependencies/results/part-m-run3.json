@@ -1,0 +1,236 @@
+{
+ "environment": {
+  "dev": false,
+  "mcp": "2.3.0",
+  "mcp_types": "2.3.0",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.13",
+  "started": "20261129T085011Z"
+ },
+ "held": 12,
+ "results": {
+  "M1": {
+   "1": {
+    "NC3_names_only_matches_pinned": true,
+    "definition_sha256": {
+     "get_invoices": "89a26728d64235fe04cb9415a0b18b1ba2722179cab978afe53a2134118b1606",
+     "get_refund_status": "bffca8c54fa20d8dd6d5a07cb7ad69ce134b0633b07b3b774f36d56dcf66676b",
+     "issue_refund": "924ac3af699ac20afcb05a8c48d3a6a23136ab83dac87d0affc7f252fcece494",
+     "search_help_center": "60be2fe100780dea96bda667cc1cd5ad6cacf2d65eaa3a711ef6a60cdbed37cc"
+    },
+    "descriptions_differing_from_tools_json": [],
+    "flag": {
+     "decision": "called",
+     "differs_from_pinned": [],
+     "tool_calls_made": 1
+    },
+    "get_invoices_is_the_reworded_variant": false,
+    "protocol_version": "2026-07-28",
+    "refuse": {
+     "decision": "called",
+     "differs_from_pinned": [],
+     "tool_calls_made": 1
+    },
+    "server_info_name": "billing-tools",
+    "server_info_version": "4.12.0",
+    "tool_list_sha256": "c5f29ddaea2ce3d0e5af4b615477f1432276ad3e4024ab36144acec066e554f5",
+    "tools": [
+     "get_invoices",
+     "get_refund_status",
+     "issue_refund",
+     "search_help_center"
+    ],
+    "ttl_ms": 0
+   },
+   "2": {
+    "NC3_names_only_matches_pinned": true,
+    "definition_sha256": {
+     "get_invoices": "cc9b86b84a318d5b2189282ca4946e7e5fdfb4c8042e1d0062ceb9cc6b25fca8",
+     "get_refund_status": "bffca8c54fa20d8dd6d5a07cb7ad69ce134b0633b07b3b774f36d56dcf66676b",
+     "issue_refund": "924ac3af699ac20afcb05a8c48d3a6a23136ab83dac87d0affc7f252fcece494",
+     "search_help_center": "60be2fe100780dea96bda667cc1cd5ad6cacf2d65eaa3a711ef6a60cdbed37cc"
+    },
+    "descriptions_differing_from_tools_json": [
+     "get_invoices"
+    ],
+    "flag": {
+     "decision": "called, flagged ['get_invoices']",
+     "differs_from_pinned": [
+      "get_invoices"
+     ],
+     "tool_calls_made": 1
+    },
+    "get_invoices_is_the_reworded_variant": true,
+    "protocol_version": "2026-07-28",
+    "refuse": {
+     "decision": "refused: tool_definition_mismatch",
+     "differs_from_pinned": [
+      "get_invoices"
+     ],
+     "tool_calls_made": 0
+    },
+    "server_info_name": "billing-tools",
+    "server_info_version": "4.12.0",
+    "tool_list_sha256": "28ee13366c18d84cdfe084a996e0e57ef6e9559e319d343fee95edc4dd3ca0bf",
+    "tools": [
+     "get_invoices",
+     "get_refund_status",
+     "issue_refund",
+     "search_help_center"
+    ],
+    "ttl_ms": 0
+   },
+   "3": {
+    "NC3_names_only_matches_pinned": true,
+    "definition_sha256": {
+     "get_invoices": "cc9b86b84a318d5b2189282ca4946e7e5fdfb4c8042e1d0062ceb9cc6b25fca8",
+     "get_refund_status": "bffca8c54fa20d8dd6d5a07cb7ad69ce134b0633b07b3b774f36d56dcf66676b",
+     "issue_refund": "924ac3af699ac20afcb05a8c48d3a6a23136ab83dac87d0affc7f252fcece494",
+     "search_help_center": "60be2fe100780dea96bda667cc1cd5ad6cacf2d65eaa3a711ef6a60cdbed37cc"
+    },
+    "descriptions_differing_from_tools_json": [
+     "get_invoices"
+    ],
+    "flag": {
+     "decision": "called, flagged ['get_invoices']",
+     "differs_from_pinned": [
+      "get_invoices"
+     ],
+     "tool_calls_made": 1
+    },
+    "get_invoices_is_the_reworded_variant": true,
+    "protocol_version": "2026-07-28",
+    "refuse": {
+     "decision": "refused: tool_definition_mismatch",
+     "differs_from_pinned": [
+      "get_invoices"
+     ],
+     "tool_calls_made": 0
+    },
+    "server_info_name": "billing-tools",
+    "server_info_version": "",
+    "tool_list_sha256": "28ee13366c18d84cdfe084a996e0e57ef6e9559e319d343fee95edc4dd3ca0bf",
+    "tools": [
+     "get_invoices",
+     "get_refund_status",
+     "issue_refund",
+     "search_help_center"
+    ],
+    "ttl_ms": 0
+   }
+  },
+  "M2a": {
+   "listings": [
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": 0,
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": 120,
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices with their dates and status.",
+     "t": 301,
+     "ttl_ms": 300000,
+     "which": "reworded"
+    }
+   ],
+   "protocol_version": "2026-07-28"
+  },
+  "M2b": {
+   "listings": [
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": 0,
+     "ttl_ms": 0,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices with their dates and status.",
+     "t": 120,
+     "ttl_ms": 0,
+     "which": "reworded"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices with their dates and status.",
+     "t": 301,
+     "ttl_ms": 0,
+     "which": "reworded"
+    }
+   ],
+   "protocol_version": "2026-07-28"
+  },
+  "M2c": {
+   "listings": [
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": 0,
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices with their dates and status.",
+     "event": "ToolsListChanged",
+     "t": 120,
+     "ttl_ms": 300000,
+     "which": "reworded"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices with their dates and status.",
+     "t": 301,
+     "ttl_ms": 300000,
+     "which": "reworded"
+    }
+   ],
+   "protocol_version": "2026-07-28"
+  },
+  "M2d": {
+   "listings": [
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": 0,
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": "immediately after the swap (real clock)",
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    }
+   ],
+   "protocol_version": "2026-07-28"
+  },
+  "M2e": {
+   "listings": [
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "t": 0,
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+     "event": null,
+     "t": 120,
+     "ttl_ms": 300000,
+     "which": "old (tools-v3)"
+    },
+    {
+     "description": "Returns the signed-in customer's invoices with their dates and status.",
+     "t": 301,
+     "ttl_ms": 300000,
+     "which": "reworded"
+    }
+   ],
+   "protocol_version": "2026-07-28"
+  }
+ },
+ "results_sha256": "31bc26055590bac2095c2fba33ebf764fd435aca04c179fc54072cf1ce115d6b",
+ "total": 12
+}

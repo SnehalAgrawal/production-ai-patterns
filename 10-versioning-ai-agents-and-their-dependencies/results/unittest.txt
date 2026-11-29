@@ -1,0 +1,29 @@
+test_evidence_check_uses_help_center_not_prompt (test_versioning.Diagnosis.test_evidence_check_uses_help_center_not_prompt) ... ok
+test_ignores_ids_and_timestamps (test_versioning.Diagnosis.test_ignores_ids_and_timestamps) ... ok
+test_per_tool_definition_names (test_versioning.Diagnosis.test_per_tool_definition_names) ... ok
+test_release_input_wins_over_evidence (test_versioning.Diagnosis.test_release_input_wins_over_evidence) ... ok
+test_date_only_is_other_input (test_versioning.DiagnosisEdges.test_date_only_is_other_input) ... ok
+test_missing_window_cant_check (test_versioning.DiagnosisEdges.test_missing_window_cant_check) ... ok
+test_one_side_by_reference_skips_check (test_versioning.DiagnosisEdges.test_one_side_by_reference_skips_check) ... ok
+test_section_ids_are_evidence (test_versioning.DiagnosisEdges.test_section_ids_are_evidence) ... ok
+test_verdict_first_word (test_versioning.DiagnosisEdges.test_verdict_first_word) ... ok
+test_edited_prompt_and_alias (test_versioning.Drift.test_edited_prompt_and_alias) ... ok
+test_pinned_release_mismatch (test_versioning.Drift.test_pinned_release_mismatch) ... ok
+test_arguments_and_customer_change_it (test_versioning.Fingerprint.test_arguments_and_customer_change_it) ... ok
+test_release_is_not_part_of_it (test_versioning.Fingerprint.test_release_is_not_part_of_it) ... ok
+test_rename_changes_it (test_versioning.Fingerprint.test_rename_changes_it) ... ok
+test_reworded_definition_same_name_changes_it (test_versioning.Fingerprint.test_reworded_definition_same_name_changes_it) ... ok
+test_canonical_json_ignores_key_order (test_versioning.Hashing.test_canonical_json_ignores_key_order) ... ok
+test_definition_hash_changes_with_description_only (test_versioning.Hashing.test_definition_hash_changes_with_description_only) ... ok
+test_manifests_hash_their_prompts (test_versioning.Hashing.test_manifests_hash_their_prompts) ... ok
+test_tool_list_hash_ignores_served_order (test_versioning.Hashing.test_tool_list_hash_ignores_served_order) ... ok
+test_alias_moves_at_the_configured_time (test_versioning.ProviderRules.test_alias_moves_at_the_configured_time) ... ok
+test_world_replies (test_versioning.ProviderRules.test_world_replies) ... ok
+test_match_by_hash_and_mismatch_by_name (test_versioning.Rebuild.test_match_by_hash_and_mismatch_by_name) ... ok
+test_tool_result_hash_mismatch_from_r1 (test_versioning.Rebuild.test_tool_result_hash_mismatch_from_r1) ... ok
+test_unresolvable_index_from_r1 (test_versioning.Rebuild.test_unresolvable_index_from_r1) ... ok
+
+----------------------------------------------------------------------
+Ran 24 tests in 0.010s
+
+OK

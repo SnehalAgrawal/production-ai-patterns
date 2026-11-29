@@ -1,0 +1,56 @@
+{
+ "environment": {
+  "ollama": "0.40.19",
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.13",
+  "started": "20261129T083254Z"
+ },
+ "held": 4,
+ "results": {
+  "ollama": "0.40.19",
+  "steps": [
+   {
+    "responses": [
+     {
+      "model_field": "support-model:latest",
+      "reply": "I'm not able to provide a definitive answer without knowing the specific terms of the annual renewal paid, but in general, if the renewal was paid within the 30-day window, it's likely that the refund would be issued promptly, but it's always best to check the policy details."
+     },
+     {
+      "model_field": "support-model:latest",
+      "reply": "I'm not able to provide a definitive answer without knowing the specific terms of the annual renewal paid, but in general, if the renewal was paid within the 30-day window, it's likely that the refund would be issued promptly, but it's always best to check the policy details."
+     },
+     {
+      "model_field": "support-model:latest",
+      "reply": "I'm not able to provide a definitive answer without knowing the specific terms of the annual renewal paid, but in general, if the renewal was paid within the 30-day window, it's likely that the refund would be issued promptly, but it's always best to check the policy details."
+     }
+    ],
+    "source_digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+    "tag_digest": "baf6a787fdffd633537aa2eb51cfd54cb93ff08e28040095462bb63daf552878",
+    "tag_points_at": "llama3.2:1b"
+   },
+   {
+    "responses": [
+     {
+      "model_field": "support-model:latest",
+      "reply": "Yes, an annual renewal paid 27 days ago can still be refunded if the window is 30 days, as the 27-day payment is still within the 30-day refund period."
+     },
+     {
+      "model_field": "support-model:latest",
+      "reply": "Yes, an annual renewal paid 27 days ago can still be refunded if the window is 30 days, as the 27-day payment is still within the 30-day refund period."
+     },
+     {
+      "model_field": "support-model:latest",
+      "reply": "Yes, an annual renewal paid 27 days ago can still be refunded if the window is 30 days, as the 27-day payment is still within the 30-day refund period."
+     }
+    ],
+    "source_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "tag_digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+    "tag_points_at": "llama3.2:3b"
+   }
+  ],
+  "tag": "support-model:latest",
+  "tag_removed": true
+ },
+ "results_sha256": "a18dce4591c98714a172a039b400dcaf772ef49c1ee560ecd0825a23026867fb",
+ "total": 4
+}

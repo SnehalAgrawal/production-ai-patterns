@@ -1,0 +1,21 @@
+{
+  "_note": "Sections from 01-reliable-llm-pipeline/data/documents/billing-guide.md (Refunds and Annual billing copied unchanged; Failed payments shortened). kb-2026-11-24 changes only '30 days' to '14 days'.",
+  "index_version": "kb-2026-11-24",
+  "sections": [
+    {
+      "id": "billing-guide#refunds",
+      "title": "Refunds",
+      "text": "You can request a refund within 14 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan."
+    },
+    {
+      "id": "billing-guide#annual-billing",
+      "title": "Annual billing",
+      "text": "An annual plan costs the same as 10 months of monthly billing. It renews automatically on the anniversary of the purchase date, and the Owner receives a reminder email 14 days before each renewal. Switch between monthly and annual billing under Settings > Billing > Billing frequency. When you switch from monthly to annual, the unused part of the current month is credited against the first annual payment. When you switch from annual to monthly, the change takes effect when the annual period ends."
+    },
+    {
+      "id": "billing-guide#failed-payments",
+      "title": "Failed payments",
+      "text": "If a card payment fails, we retry it on this schedule, and email the Owner after each failed attempt: 1 day, 3 days and 7 days after the failed payment."
+    }
+  ]
+}

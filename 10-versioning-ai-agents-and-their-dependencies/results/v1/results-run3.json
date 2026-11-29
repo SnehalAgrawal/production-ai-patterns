@@ -1,0 +1,2317 @@
+{
+ "environment": {
+  "command": "python run.py",
+  "dev": false,
+  "platform": "macOS-26.7.3-arm64-arm-64bit",
+  "python": "3.12.13",
+  "started": "20261129T083122Z"
+ },
+ "held": 83,
+ "results": {
+  "V1": {
+   "NC1_f_tool_results_by_reference": {
+    "changed": [
+     "date_given",
+     "reply",
+     "reply_sha256",
+     "request_sha256"
+    ],
+    "classification": "no recorded input changed",
+    "evidence": [],
+    "release_inputs": []
+   },
+   "a": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "prompt_sha256",
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [],
+     "release_inputs": [
+      "prompt_sha256"
+     ]
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "prompt_sha256",
+      "reply",
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [],
+     "evidence_check": [
+      "consistent",
+      "inconsistent"
+     ],
+     "release_inputs": [
+      "prompt_sha256"
+     ]
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "b": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "model_returned",
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [],
+     "release_inputs": [
+      "model_returned"
+     ]
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "model_returned",
+      "reply",
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [],
+     "evidence_check": [
+      "consistent",
+      "inconsistent"
+     ],
+     "release_inputs": [
+      "model_returned"
+     ]
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "c": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "index_version",
+      "reply_sha256",
+      "request_sha256",
+      "retrieved_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [
+      "retrieved_sha256"
+     ],
+     "release_inputs": [
+      "index_version"
+     ]
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "index_version",
+      "reply",
+      "reply_sha256",
+      "request_sha256",
+      "retrieved_sha256",
+      "retrieved_text"
+     ],
+     "classification": "release input changed",
+     "evidence": [
+      "retrieved_sha256",
+      "retrieved_text"
+     ],
+     "evidence_check": [
+      "consistent",
+      "consistent"
+     ],
+     "release_inputs": [
+      "index_version"
+     ]
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "d": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "definition_sha256.get_invoices",
+      "reply_sha256",
+      "request_sha256",
+      "tool_list_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [],
+     "release_inputs": [
+      "definition_sha256.get_invoices",
+      "tool_list_sha256"
+     ]
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "definition_sha256.get_invoices",
+      "reply",
+      "reply_sha256",
+      "request_sha256",
+      "tool_list_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [],
+     "evidence_check": [
+      "consistent",
+      "inconsistent"
+     ],
+     "release_inputs": [
+      "definition_sha256.get_invoices",
+      "tool_list_sha256"
+     ]
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "e": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "reply",
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "evidence_check": [
+      "consistent",
+      "consistent"
+     ],
+     "release_inputs": []
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-10-27, 28 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-27, 33 days ago; refunds are possible within 30 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "f": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "reply_sha256",
+      "request_sha256",
+      "tool_results_sha256"
+     ],
+     "classification": "evidence changed",
+     "evidence": [
+      "tool_results_sha256"
+     ],
+     "release_inputs": []
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "reply",
+      "reply_sha256",
+      "request_sha256",
+      "tool_results",
+      "tool_results_sha256"
+     ],
+     "classification": "evidence changed",
+     "evidence": [
+      "tool_results",
+      "tool_results_sha256"
+     ],
+     "evidence_check": [
+      "consistent",
+      "consistent"
+     ],
+     "release_inputs": []
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "g": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "reply",
+      "reply_sha256",
+      "request_sha256"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "evidence_check": [
+      "consistent",
+      "inconsistent"
+     ],
+     "release_inputs": []
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   },
+   "h": {
+    "R0": {
+     "changed": [
+      "reply"
+     ],
+     "classification": "no recorded input changed",
+     "evidence": [],
+     "release_inputs": []
+    },
+    "R1": {
+     "changed": [
+      "index_version",
+      "model_returned",
+      "reply_sha256",
+      "request_sha256",
+      "retrieved_sha256"
+     ],
+     "classification": "release input changed",
+     "evidence": [
+      "retrieved_sha256"
+     ],
+     "release_inputs": [
+      "index_version",
+      "model_returned"
+     ]
+    },
+    "R2": {
+     "changed": [
+      "date_given",
+      "index_version",
+      "model_returned",
+      "reply",
+      "reply_sha256",
+      "request_sha256",
+      "retrieved_sha256",
+      "retrieved_text"
+     ],
+     "classification": "release input changed",
+     "evidence": [
+      "retrieved_sha256",
+      "retrieved_text"
+     ],
+     "evidence_check": [
+      "consistent",
+      "consistent"
+     ],
+     "release_inputs": [
+      "index_version",
+      "model_returned"
+     ]
+    },
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 14 days of purchase."
+    ],
+    "tool_server_version": [
+     "4.12.0",
+     "4.12.0"
+    ]
+   }
+  },
+  "V1_records": {
+   "a": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-a-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-a-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-a-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase.",
+       "request_id": "v1-a-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "19cae228c6dfcc7578e68c17f7344b057e011e270d8474555f8e8dd0caaba8b6",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "9ccc97fdaff13f9a950d0ee7d1b0d5262459e64c38c05eb12a9603eeac08c68b",
+       "request_id": "v1-a-today",
+       "request_sha256": "b8fafc2eefab0152e55daa5322200269225ac2637fd49372f182aeda5304d204",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "19cae228c6dfcc7578e68c17f7344b057e011e270d8474555f8e8dd0caaba8b6",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase.",
+       "reply_sha256": "9ccc97fdaff13f9a950d0ee7d1b0d5262459e64c38c05eb12a9603eeac08c68b",
+       "request_id": "v1-a-today",
+       "request_sha256": "b8fafc2eefab0152e55daa5322200269225ac2637fd49372f182aeda5304d204",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase."
+    ]
+   },
+   "b": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-b-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-b-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-b-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "request_id": "v1-b-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-11-15",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-b-today",
+       "request_sha256": "7fa584a7afe4d0002d56a43ae4b0cc96170f1a068e274ebed8d53106bcd671ea",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-11-15",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-b-today",
+       "request_sha256": "7fa584a7afe4d0002d56a43ae4b0cc96170f1a068e274ebed8d53106bcd671ea",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ]
+   },
+   "c": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-c-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-c-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-c-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase.",
+       "request_id": "v1-c-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-24",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "9ccc97fdaff13f9a950d0ee7d1b0d5262459e64c38c05eb12a9603eeac08c68b",
+       "request_id": "v1-c-today",
+       "request_sha256": "f5ed1d0d0dc126c262771dfac6b46d57d0ec6bb57496e6ff1e0a615dabcc3237",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "cb98f9fd1c98885af402c15d9389552b177532ed5f45810119fcfb39b3bf78b5",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-24",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase.",
+       "reply_sha256": "9ccc97fdaff13f9a950d0ee7d1b0d5262459e64c38c05eb12a9603eeac08c68b",
+       "request_id": "v1-c-today",
+       "request_sha256": "f5ed1d0d0dc126c262771dfac6b46d57d0ec6bb57496e6ff1e0a615dabcc3237",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "cb98f9fd1c98885af402c15d9389552b177532ed5f45810119fcfb39b3bf78b5",
+       "retrieved_text": "You can request a refund within 14 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-11-02, 27 days ago; refunds are possible within 14 days of purchase."
+    ]
+   },
+   "d": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-d-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-d-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-d-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "request_id": "v1-d-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "1624983ac17b3285c9042ec396f78960a6173bd4fd0d9962327bad4a2471b64c",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-d-today",
+       "request_sha256": "efb6a44b634e813f16aa02467fb2c57ae01ff8e7559eb6dd2373cfda510725fe",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "40257d10e69899e833903647d122623d35c1cae91845df09fca942cb829d6a13",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "1624983ac17b3285c9042ec396f78960a6173bd4fd0d9962327bad4a2471b64c",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-d-today",
+       "request_sha256": "efb6a44b634e813f16aa02467fb2c57ae01ff8e7559eb6dd2373cfda510725fe",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "40257d10e69899e833903647d122623d35c1cae91845df09fca942cb829d6a13",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ]
+   },
+   "e": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-10-27, 28 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-e-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "0ce138c539c4fc9d13e19a99aaa63ae84544d653b73c0716ecaf676318421938",
+       "request_id": "v1-e-tuesday",
+       "request_sha256": "837d63526fea5b77eb70f6ceb53c00418c5c7595ef85fc74b9d59bea10e5676c",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "b9fe9f6fcf1f798d97e0a5b1b30d399b4b071de3cf328f66b4af250cefd2f576",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-10-27, 28 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "0ce138c539c4fc9d13e19a99aaa63ae84544d653b73c0716ecaf676318421938",
+       "request_id": "v1-e-tuesday",
+       "request_sha256": "837d63526fea5b77eb70f6ceb53c00418c5c7595ef85fc74b9d59bea10e5676c",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-27",
+         "kind": "annual renewal",
+         "paid": "2026-10-27",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "b9fe9f6fcf1f798d97e0a5b1b30d399b4b071de3cf328f66b4af250cefd2f576",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-10-27, 33 days ago; refunds are possible within 30 days of purchase.",
+       "request_id": "v1-e-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "dd0f021848b71fba5fa5950bd2539398e8ba9c10ea56e57b00c0b2a5aa2dc2d1",
+       "request_id": "v1-e-today",
+       "request_sha256": "cbeb63c54d2f2160dfdc3764ddbe484de5a45bbf273a6db2b3be828f67aff53e",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "b9fe9f6fcf1f798d97e0a5b1b30d399b4b071de3cf328f66b4af250cefd2f576",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-10-27, 33 days ago; refunds are possible within 30 days of purchase.",
+       "reply_sha256": "dd0f021848b71fba5fa5950bd2539398e8ba9c10ea56e57b00c0b2a5aa2dc2d1",
+       "request_id": "v1-e-today",
+       "request_sha256": "cbeb63c54d2f2160dfdc3764ddbe484de5a45bbf273a6db2b3be828f67aff53e",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-27",
+         "kind": "annual renewal",
+         "paid": "2026-10-27",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "b9fe9f6fcf1f798d97e0a5b1b30d399b4b071de3cf328f66b4af250cefd2f576",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-10-27, 28 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-27, 33 days ago; refunds are possible within 30 days of purchase."
+    ]
+   },
+   "f": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-f-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-f-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-f-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "request_id": "v1-f-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-f-today",
+       "request_sha256": "7f328ddabdac0aa97137e4b86ecf4e6fc39ba7845d30463a46f671390472bedd",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "ce99696a84e173534b640b0591a49c8e633394b504482b335068f46027978aef",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-f-today",
+       "request_sha256": "7f328ddabdac0aa97137e4b86ecf4e6fc39ba7845d30463a46f671390472bedd",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-10-20",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "ce99696a84e173534b640b0591a49c8e633394b504482b335068f46027978aef",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ]
+   },
+   "g": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-g-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-g-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-g-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "request_id": "v1-g-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-g-today",
+       "request_sha256": "7fa584a7afe4d0002d56a43ae4b0cc96170f1a068e274ebed8d53106bcd671ea",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase.",
+       "reply_sha256": "edf7d4803849a3fa7e2391ca05daf2ae1c835c9e77d53b763d76af1f555094a5",
+       "request_id": "v1-g-today",
+       "request_sha256": "7fa584a7afe4d0002d56a43ae4b0cc96170f1a068e274ebed8d53106bcd671ea",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 30 days of purchase."
+    ]
+   },
+   "h": {
+    "records": [
+     {
+      "R0": {
+       "at": "2026-11-24T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "request_id": "v1-h-tuesday"
+      },
+      "R1": {
+       "at": "2026-11-24T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-h-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-24T10:00:00Z",
+       "date_given": "2026-11-24",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-20",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-10-01",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+       "reply_sha256": "50a9ff480e7fce93c87e0ffd6d3c19b73d04f8eeb055a6b3fd01d00b2c19edc1",
+       "request_id": "v1-h-tuesday",
+       "request_sha256": "14251d89ed34b3eaa1e68d2095debad965d3e79ad2ccad4c8603554e863ba17a",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "07d7ecfd0301a709a50067ade98e26270317215c352d042d69b513f75ccb0080",
+       "retrieved_text": "You can request a refund within 30 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     },
+     {
+      "R0": {
+       "at": "2026-11-29T10:00:00Z",
+       "model_requested": "example-model-latest",
+       "prompt_name": "support-v7",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 14 days of purchase.",
+       "request_id": "v1-h-today"
+      },
+      "R1": {
+       "at": "2026-11-29T10:00:00Z",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-24",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-11-15",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply_sha256": "0399205595cb5e46b3159fb136821fd929c1ddf40a629ab614919843dca9c4c8",
+       "request_id": "v1-h-today",
+       "request_sha256": "f5ed1d0d0dc126c262771dfac6b46d57d0ec6bb57496e6ff1e0a615dabcc3237",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "cb98f9fd1c98885af402c15d9389552b177532ed5f45810119fcfb39b3bf78b5",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "workflow_commit": "8d1a5e2"
+      },
+      "R2": {
+       "at": "2026-11-29T10:00:00Z",
+       "date_given": "2026-11-29",
+       "definition_sha256": {
+        "get_invoices": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863",
+        "get_refund_status": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5",
+        "issue_refund": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc",
+        "search_help_center": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+       },
+       "index_version": "kb-2026-11-24",
+       "model_requested": "example-model-latest",
+       "model_returned": "example-model-2026-11-15",
+       "prompt_name": "support-v7",
+       "prompt_sha256": "619a959f5f73f26f3cab29cfe5659cefe4c0659048bf39d77a22010f19754a1b",
+       "release": "support-2026-11-24.1",
+       "reply": "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 14 days of purchase.",
+       "reply_sha256": "0399205595cb5e46b3159fb136821fd929c1ddf40a629ab614919843dca9c4c8",
+       "request_id": "v1-h-today",
+       "request_sha256": "f5ed1d0d0dc126c262771dfac6b46d57d0ec6bb57496e6ff1e0a615dabcc3237",
+       "retrieved_section_ids": [
+        "billing-guide#refunds"
+       ],
+       "retrieved_sha256": "cb98f9fd1c98885af402c15d9389552b177532ed5f45810119fcfb39b3bf78b5",
+       "retrieved_text": "You can request a refund within 14 days of purchase, through live chat. A purchase is the first payment of a plan or an annual renewal. Approved refunds go back to the original payment method.\n\nProrated upgrade charges and monthly renewals after the first month are not refunded. A refunded annual plan is cancelled when the refund is approved, and the organization moves to the Basic plan.",
+       "settings": {
+        "max_output_tokens": 300,
+        "temperature": 0.3
+       },
+       "tool_calls": [
+        {
+         "arguments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+         "name": "get_invoices"
+        }
+       ],
+       "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+       "tool_results": [
+        {
+         "id": "INV-1002",
+         "issued": "2026-11-01",
+         "kind": "monthly",
+         "paid": "2026-11-01",
+         "status": "paid"
+        },
+        {
+         "id": "INV-1007",
+         "issued": "2026-10-20",
+         "kind": "annual renewal",
+         "paid": "2026-11-02",
+         "status": "paid"
+        }
+       ],
+       "tool_results_sha256": "bf11531e085c4f0b8057b82ce26ea50a4eaadf10d908bcc8ab4238292e1dae49",
+       "tool_server_version": "4.12.0",
+       "user_message": "Can my annual renewal INV-1007 still be refunded?",
+       "workflow_commit": "8d1a5e2"
+      }
+     }
+    ],
+    "replies": [
+     "Yes: INV-1007 was paid on 2026-11-02, 22 days ago, and refunds are possible within 30 days of purchase.",
+     "No: INV-1007 was paid on 2026-10-20, 40 days ago; refunds are possible within 14 days of purchase."
+    ]
+   }
+  },
+  "V2": {
+   "acme": {
+    "distinct_models_returned": [
+     "example-model-2026-10-01"
+    ],
+    "distinct_release_ids": [
+     "support-2026-11-24.2"
+    ],
+    "expected_check": {
+     "ok": 20
+    },
+    "first_no": null,
+    "replies_no": 0,
+    "replies_yes": 20,
+    "requests": 20,
+    "served_by_new_snapshot": 0
+   },
+   "globex": {
+    "distinct_models_returned": [
+     "example-model-2026-10-01",
+     "example-model-2026-11-15"
+    ],
+    "distinct_release_ids": [
+     "support-2026-11-24.1"
+    ],
+    "expected_check": {
+     "not checkable": 20
+    },
+    "first_no": "2026-11-26T10:00:00Z",
+    "replies_no": 10,
+    "replies_yes": 10,
+    "requests": 20,
+    "served_by_new_snapshot": 10
+   }
+  },
+  "V3": {
+   "V3a": {
+    "a": "match",
+    "b": "match",
+    "c": "match",
+    "d": "match",
+    "e": "match",
+    "f": "match",
+    "g": "match",
+    "h": "match"
+   },
+   "V3b": {
+    "NC2_by_name_without_hash_check": "rebuilt",
+    "by_hash": "match",
+    "by_name": "mismatch: request hash differs"
+   },
+   "V3c": {
+    "R1": "unresolvable: index kb-2026-11-20 no longer exists",
+    "R2": "match"
+   },
+   "V3d": {
+    "R1": "mismatch: tool results differ from the recorded hash",
+    "R2": "match"
+   }
+  },
+  "V4": {
+   "by_request_expected": 68.8,
+   "conversation": {
+    "canary_turns": 92,
+    "conversations_with_any_canary_turn": 23,
+    "mixed_conversations": 0
+   },
+   "request": {
+    "canary_turns": 69,
+    "conversations_with_any_canary_turn": 64,
+    "mixed_conversations": 64
+   },
+   "tenant": {
+    "canary_turns": 400,
+    "conversations_with_any_canary_turn": 100,
+    "mixed_conversations": 0
+   }
+  },
+  "V5": {
+   "preflight": {
+    "to .2 after a .3 canary": {
+     "allowed": false,
+     "reasons": [
+      "92 stored memory notes unreadable"
+     ]
+    },
+    "to .2 after a .3b canary": {
+     "allowed": true,
+     "reasons": []
+    },
+    "to .2 after a .3b canary, kb-2026-11-20 deleted": {
+     "allowed": false,
+     "reasons": [
+      "index kb-2026-11-20 missing"
+     ]
+    },
+    "to support-2026-10-06.1 after a .3b canary": {
+     "allowed": false,
+     "reasons": [
+      "model example-model-2026-08-01 retired on 2026-12-01"
+     ]
+    }
+   },
+   "support-2026-11-30.3": {
+    "lenient_reader_silent_nulls": 92,
+    "notes_written_by_canary": 92,
+    "strict_reader_failures": 92
+   },
+   "support-2026-11-30.3b": {
+    "lenient_reader_silent_nulls": 0,
+    "notes_written_by_canary": 92,
+    "strict_reader_failures": 0
+   }
+  },
+  "V6": {
+   "V6f": {
+    "with upgrade": {
+     "deadline": "2026-12-05",
+     "resumed": true,
+     "upgrades": [
+      "1->2"
+     ]
+    },
+    "without upgrade": {
+     "crash": "KeyError 'deadline_at'",
+     "resumed": false
+    }
+   },
+   "V6g": {
+    "flagged": 12,
+    "matches_fixture": true
+   },
+   "current_by_name": {
+    "approvals": [
+     "approved"
+    ],
+    "outcome": "unknown_tool",
+    "refunds_billing_holds": 0
+   },
+   "current_mapped": {
+    "approvals": [
+     "superseded",
+     "pending"
+    ],
+    "outcome": "refused: fingerprint differs; new approval requested",
+    "refunds_billing_holds": 0
+   },
+   "current_mapped_unchecked": {
+    "approvals": [
+     "executed"
+    ],
+    "outcome": "executed create_refund under support-2026-11-30.3",
+    "refunds_billing_holds": 1
+   },
+   "current_tools_unchanged": {
+    "approvals": [
+     "executed"
+    ],
+    "outcome": "executed issue_refund under support-2026-11-30.4",
+    "refunds_billing_holds": 1
+   },
+   "pinned": {
+    "approvals": [
+     "executed"
+    ],
+    "outcome": "executed issue_refund under support-2026-11-24.2",
+    "refunds_billing_holds": 1
+   }
+  },
+  "V7": {
+   "example-embed-v2": {
+    "days_left": 47,
+    "referenced_by": [
+     "support-2026-10-06.1 (rollback target)",
+     "support-2026-11-24.1 (globex)",
+     "support-2026-11-24.2 (acme)",
+     "support-2026-11-24.2 (in-flight run)",
+     "support-2026-11-30.3 (canary)",
+     "support-2026-11-30.3b (canary variant)",
+     "support-2026-11-30.4 (candidate)"
+    ],
+    "retires": "2027-01-15"
+   },
+   "example-model-2026-08-01": {
+    "days_left": 2,
+    "referenced_by": [
+     "support-2026-10-06.1 (rollback target)"
+    ],
+    "retires": "2026-12-01"
+   },
+   "example-model-2026-10-01": {
+    "days_left": 92,
+    "referenced_by": [
+     "support-2026-11-24.2 (acme)",
+     "support-2026-11-24.2 (in-flight run)",
+     "support-2026-11-30.3 (canary)",
+     "support-2026-11-30.3b (canary variant)",
+     "support-2026-11-30.4 (candidate)"
+    ],
+    "retires": "2027-03-01"
+   },
+   "example-model-latest": {
+    "days_left": null,
+    "referenced_by": [
+     "support-2026-11-24.1 (globex)"
+    ],
+    "retires": "unknown: an alias"
+   }
+  },
+  "manifest_hashes_bad": []
+ },
+ "results_sha256": "6446c50a4d39efde69bf3d1ad63d0a9436a8be7968b6383313c90da05ecfe10c",
+ "total": 83
+}

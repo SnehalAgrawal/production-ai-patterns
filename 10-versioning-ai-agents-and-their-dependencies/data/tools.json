@@ -1,0 +1,142 @@
+{
+  "_note": "Tool definitions per tool set. variants.get_invoices_reworded is what the redeployed tool server serves in V1 world d and Part M builds 2 and 3. Hashes: SHA-256 of canonical JSON of each definition.",
+  "toolsets": {
+    "tools-v3": [
+      {
+        "name": "get_invoices",
+        "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_refund_status",
+        "description": "Says whether an invoice of the signed-in customer has been refunded.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "invoice_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "search_help_center",
+        "description": "Searches the help center and returns the best-matching section.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "issue_refund",
+        "description": "Refunds an amount of an invoice of the signed-in customer. Needs a person's approval.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "invoice_id",
+            "amount"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ],
+    "tools-v4": [
+      {
+        "name": "get_invoices",
+        "description": "Returns the signed-in customer's invoices: id, kind, issued, paid and status. `paid` is the purchase date; use it for refund windows.",
+        "input_schema": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "get_refund_status",
+        "description": "Says whether an invoice of the signed-in customer has been refunded.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "invoice_id"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "search_help_center",
+        "description": "Searches the help center and returns the best-matching section.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "query": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "query"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "create_refund",
+        "description": "Refunds an amount of an invoice of the signed-in customer. Needs a person's approval.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "invoice_id": {
+              "type": "string"
+            },
+            "amount": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "invoice_id",
+            "amount"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  "variants": {
+    "get_invoices_reworded": {
+      "name": "get_invoices",
+      "description": "Returns the signed-in customer's invoices with their dates and status.",
+      "input_schema": {
+        "type": "object",
+        "properties": {},
+        "additionalProperties": false
+      }
+    }
+  }
+}

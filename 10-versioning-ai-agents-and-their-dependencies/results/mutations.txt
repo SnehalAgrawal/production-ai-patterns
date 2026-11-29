@@ -1,0 +1,35 @@
+Mutation checks, v2 code (2026-11-29 08:49:18 UTC): each mutation is applied to a scratch copy; the unit tests must fail.
+--- fingerprint without the definition hash (scenarios.py)
+FAIL: test_reworded_definition_same_name_changes_it (test_versioning.Fingerprint.test_reworded_definition_same_name_changes_it)
+Ran 24 tests in 0.011s
+FAILED (failures=1)
+--- fingerprint without the arguments (scenarios.py)
+FAIL: test_arguments_and_customer_change_it (test_versioning.Fingerprint.test_arguments_and_customer_change_it)
+Ran 24 tests in 0.011s
+FAILED (failures=1)
+--- evidence check with a fixed window (diagnose.py)
+FAIL: test_evidence_check_uses_help_center_not_prompt (test_versioning.Diagnosis.test_evidence_check_uses_help_center_not_prompt)
+FAIL: test_missing_window_cant_check (test_versioning.DiagnosisEdges.test_missing_window_cant_check)
+FAIL: test_verdict_first_word (test_versioning.DiagnosisEdges.test_verdict_first_word)
+Ran 24 tests in 0.011s
+FAILED (failures=3)
+--- per-tool definition names dropped (diagnose.py)
+FAIL: test_per_tool_definition_names (test_versioning.Diagnosis.test_per_tool_definition_names)
+Ran 24 tests in 0.011s
+FAILED (failures=1)
+--- evidence check gated on one record only (diagnose.py)
+ERROR: test_one_side_by_reference_skips_check (test_versioning.DiagnosisEdges.test_one_side_by_reference_skips_check)
+Ran 24 tests in 0.012s
+FAILED (errors=1)
+--- no 'other recorded input' bucket (diagnose.py)
+FAIL: test_date_only_is_other_input (test_versioning.DiagnosisEdges.test_date_only_is_other_input)
+Ran 24 tests in 0.019s
+FAILED (failures=1)
+--- drift ignores the prompt (drift.py)
+FAIL: test_edited_prompt_and_alias (test_versioning.Drift.test_edited_prompt_and_alias)
+Ran 24 tests in 0.011s
+FAILED (failures=1)
+--- rebuild without the tool-result hash check (rebuild.py)
+FAIL: test_tool_result_hash_mismatch_from_r1 (test_versioning.Rebuild.test_tool_result_hash_mismatch_from_r1)
+Ran 24 tests in 0.012s
+FAILED (failures=1)

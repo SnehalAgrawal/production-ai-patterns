@@ -1,0 +1,17 @@
+Part M, 20261129T085003Z; Python 3.12.13, mcp 2.3.0
+results_sha256 31bc26055590bac2095c2fba33ebf764fd435aca04c179fc54072cf1ce115d6b
+
+held   M1a server_info.version: 4.12.0, 4.12.0, ''  ->  ['4.12.0', '4.12.0', '']
+held   M1b build 1 matches the pinned file for all four tools (addendum: pinned at release time)  ->  []
+held   M1b builds 2 and 3 differ from the pinned file for get_invoices only  ->  [['get_invoices'], ['get_invoices']]
+held   M1b (addendum) descriptions vs data/tools.json: build 1 none differ; builds 2, 3 get_invoices, the reworded variant  ->  [[], ['get_invoices'], ['get_invoices']]
+held   M1b (addendum) refuse mode: tool calls 1, 0, 0  ->  ['called', 'refused: tool_definition_mismatch', 'refused: tool_definition_mismatch']
+held   M1b (addendum) flag mode: tool calls 1, 1, 1; flags [], [get_invoices], [get_invoices]  ->  ['called', "called, flagged ['get_invoices']", "called, flagged ['get_invoices']"]
+held   NC3 names-only hashing: builds 2 and 3 'match'  ->  [True, True]
+held   M2a ttl 300000: t=0 old, t=120 old (cached), t=301 reworded  ->  ['old (tools-v3)', 'old (tools-v3)', 'reworded']
+held   M2b SDK default (ttl 0): t=120 reworded  ->  ['old (tools-v3)', 'reworded', 'reworded']
+held   M2c ttl 300000 + listen + notification: t=120 reworded  ->  ['old (tools-v3)', 'reworded', 'reworded', 'ToolsListChanged']
+held   M2d (addendum) the client's default CacheConfig, real clock: old right after the swap  ->  ['old (tools-v3)', 'old (tools-v3)']
+held   M2e (addendum) listening, no notification: t=120 old, no event  ->  ['old (tools-v3)', 'old (tools-v3)', 'reworded', None]
+
+12/12 predictions held

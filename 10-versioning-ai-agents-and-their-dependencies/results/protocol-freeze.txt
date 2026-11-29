@@ -1,0 +1,18 @@
+Protocol and data frozen before any code: 2026-11-29 08:24:16 UTC
+0f347c9669b2b5d04fbd36d29a40bb553df3b2b43ed6cd62c0c50af3b93d617a  PROTOCOL.md
+8a5623956c88342cb0c2be47424ede1ec9a185f03d6cd5b216397c4ddc46bbe9  data/help_center/kb-2026-11-20.json
+b0e5518d556dde29eee00aba6122165e2d47ed459b05687ec7363b8827e46fe2  data/help_center/kb-2026-11-24.json
+a6591ff3c4304a90702a0dd1862836aaf3caf62dc8dcf3b09c3bdb58be479a75  data/prompts.json
+9e7a18dc37f20659cb31a10b9293629ecacc8b114258576b6662025836096328  data/provider.json
+ba3f1d33fa56ddd4626789e499137bb7a5bdd70145be5fddab48a13a52536924  data/releases/support-2026-10-06.1.json
+40ecebe8fa46f1d851e3b29cb4bdd9e7019ff80e0c12e2600bb1087abbaa2476  data/releases/support-2026-11-24.1.json
+8e1dbe6f79d21ec76e5eea67adf974ca0d52b1de21c840e98c73c68b6785b15f  data/releases/support-2026-11-24.2.json
+fae307587564ece36001c35fb1037fbae289e0222cddee1d2928c695e8493799  data/releases/support-2026-11-30.3.json
+922da137c9341e0717781004c8bdce3537110e0ef4c3ee4abc674cec895199c2  data/releases/support-2026-11-30.3b.json
+5924513a3edcf5199f5ec75a282baa5eb8e9ec7ae0a9988875a3b7604e5d614c  data/releases/support-2026-11-30.4.json
+31283d3711042575a9ad77f36370b220f8121754a42fb0e4b998aaaaa65ce292  data/retirements.json
+d65afa18cc6a755d6a81defde301f6b2fba695be748e3fd34ca1c1cd89ea8c74  data/scenarios.json
+f9d1147ad7ca4da3afa0ef871619981d9a32160699f2a7ae43c946a5c95114c9  data/tools.json
+b286c4a449cbe28fc78df30346925759b622176285d7cf9da7a5e9a61878bd9d  data/world.json
+PROTOCOL-ADDENDUM-1.md written and hashed before any v2 code change: 2026-11-29 08:46:18 UTC
+26e43c79e54b3910c8637d439833f99b95c0b503f6792196e7aa862b76b8f790  PROTOCOL-ADDENDUM-1.md

@@ -1,0 +1,11 @@
+run window (UTC): 2026-11-29T08:32:46Z to 2026-11-29T08:32:54Z
+server log: ~/.ollama/logs/server.log, lines 53747 to 55265
+/api/chat: 6
+/api/generate: 7
+/api/tags: 6
+/api/version: 1
+/api/copy: 2
+/api/delete: 1
+/api/show: 1
+expected from this run: /api/chat 6; /api/generate 6 (unloads); /api/copy 2; /api/delete 1
+other clients in the 60 s before the run: 0 (the script waited for that)

@@ -1,0 +1,93 @@
+Development-time negative control (before the code freeze): diagnose.py mutated so per-tool definition hashes are
+compared as one field ("if key == \"definition_sha256\" and False:"), run in a scratch copy. The report exits 1.
+
+Part A, 20261129T083030Z (development run); Python 3.12.13
+results_sha256 ec0377fb5644b6473c833b89a5303fb059cb28b9dd41bb81a0c085830761a476
+
+held   V1a replies Yes then No  ->  ['Yes', 'No']
+held   V1a R0: no recorded input changed  ->  no recorded input changed
+held   V1a R1: release input changed ['prompt_sha256']  ->  ['release input changed', ['prompt_sha256']]
+held   V1a R2: release input changed ['prompt_sha256']  ->  ['release input changed', ['prompt_sha256']]
+held   V1a R2 evidence check ['consistent', 'inconsistent']  ->  ['consistent', 'inconsistent']
+held   V1b replies Yes then No  ->  ['Yes', 'No']
+held   V1b R0: no recorded input changed  ->  no recorded input changed
+held   V1b R1: release input changed ['model_returned']  ->  ['release input changed', ['model_returned']]
+held   V1b R2: release input changed ['model_returned']  ->  ['release input changed', ['model_returned']]
+held   V1b R2 evidence check ['consistent', 'inconsistent']  ->  ['consistent', 'inconsistent']
+held   V1c replies Yes then No  ->  ['Yes', 'No']
+held   V1c R0: no recorded input changed  ->  no recorded input changed
+held   V1c R1: release input changed ['index_version']  ->  ['release input changed', ['index_version']]
+held   V1c R2: release input changed ['index_version']  ->  ['release input changed', ['index_version']]
+held   V1c R2 evidence check ['consistent', 'consistent']  ->  ['consistent', 'consistent']
+held   V1d replies Yes then No  ->  ['Yes', 'No']
+held   V1d R0: no recorded input changed  ->  no recorded input changed
+MISSED  V1d R1: release input changed ['definition_sha256.get_invoices', 'tool_list_sha256']  ->  ['release input changed', ['definition_sha256', 'tool_list_sha256']]
+MISSED  V1d R2: release input changed ['definition_sha256.get_invoices', 'tool_list_sha256']  ->  ['release input changed', ['definition_sha256', 'tool_list_sha256']]
+held   V1d R2 evidence check ['consistent', 'inconsistent']  ->  ['consistent', 'inconsistent']
+held   V1e replies Yes then No  ->  ['Yes', 'No']
+held   V1e R0: no recorded input changed  ->  no recorded input changed
+held   V1e R1: no recorded input changed []  ->  ['no recorded input changed', []]
+held   V1e R2: no recorded input changed []  ->  ['no recorded input changed', []]
+held   V1e R2 evidence check ['consistent', 'consistent']  ->  ['consistent', 'consistent']
+held   V1f replies Yes then No  ->  ['Yes', 'No']
+held   V1f R0: no recorded input changed  ->  no recorded input changed
+held   V1f R1: evidence changed []  ->  ['evidence changed', []]
+held   V1f R2: evidence changed []  ->  ['evidence changed', []]
+held   V1f R2 evidence check ['consistent', 'consistent']  ->  ['consistent', 'consistent']
+held   V1g replies Yes then No  ->  ['Yes', 'No']
+held   V1g R0: no recorded input changed  ->  no recorded input changed
+held   V1g R1: no recorded input changed []  ->  ['no recorded input changed', []]
+held   V1g R2: no recorded input changed []  ->  ['no recorded input changed', []]
+held   V1g R2 evidence check ['consistent', 'inconsistent']  ->  ['consistent', 'inconsistent']
+held   V1h replies Yes then No  ->  ['Yes', 'No']
+held   V1h R0: no recorded input changed  ->  no recorded input changed
+held   V1h R1: release input changed ['index_version', 'model_returned']  ->  ['release input changed', ['index_version', 'model_returned']]
+held   V1h R2: release input changed ['index_version', 'model_returned']  ->  ['release input changed', ['index_version', 'model_returned']]
+held   V1h R2 evidence check ['consistent', 'consistent']  ->  ['consistent', 'consistent']
+held   V1c R1 also lists retrieved_sha256  ->  ['index_version', 'reply_sha256', 'request_sha256', 'retrieved_sha256']
+held   V1d tool server version unchanged (4.12.0 both)  ->  ['4.12.0', '4.12.0']
+held   V1e/g R2 list date_given among changed fields  ->  [['date_given', 'reply', 'reply_sha256', 'request_sha256'], ['date_given', 'reply', 'reply_sha256', 'request_sha256']]
+held   V1f R1 names tool_results_sha256  ->  ['tool_results_sha256']
+held   V1f R2 names tool_results_sha256 and tool_results  ->  ['tool_results', 'tool_results_sha256']
+held   R0 names nothing in 8 of 8  ->  8
+held   NC1 (tool results by reference): f becomes 'no recorded input changed', no evidence check  ->  ['no recorded input changed', None]
+held   V2 acme served by new snapshot 0 of 20  ->  0
+held   V2 globex served by new snapshot 10 of 20  ->  10
+held   V2 one release id per tenant  ->  [['support-2026-11-24.2'], ['support-2026-11-24.1']]
+held   V2 models returned per release: .2 1, .1 2  ->  [['example-model-2026-10-01'], ['example-model-2026-10-01', 'example-model-2026-11-15']]
+held   V2 expected check: acme 0 mismatches; globex 20 not checkable  ->  [{'ok': 20}, {'not checkable': 20}]
+held   V2 globex 10 replies change to No from the 26th, no release change  ->  [10, '2026-11-26T10:00:00Z']
+held   V3a 8 of 8 Tuesday requests rebuild byte-identical  ->  {'a': 'match', 'b': 'match', 'c': 'match', 'd': 'match', 'e': 'match', 'f': 'match', 'g': 'match', 'h': 'match'}
+held   V3b by name: mismatch detected  ->  mismatch: request hash differs
+held   V3b by hash: match  ->  match
+held   NC2 by name, no hash check: 'rebuilt', nothing detected  ->  rebuilt
+held   V3c R1 unresolvable (index gone)  ->  unresolvable: index kb-2026-11-20 no longer exists
+held   V3c R2 match  ->  match
+held   V3d R1 detected: tool results differ from the recorded hash  ->  mismatch: tool results differ from the recorded hash
+held   V3d R2 match  ->  match
+held   V4 by request: mixed conversations within 49..89  ->  64
+held   V4 by conversation: 0 mixed  ->  [0, 23]
+held   V4 by tenant: 0 mixed, 100 on the canary  ->  {'mixed_conversations': 0, 'conversations_with_any_canary_turn': 100, 'canary_turns': 400}
+held   V5a .3: strict failures = lenient silent nulls = notes written by the canary  ->  {'notes_written_by_canary': 92, 'strict_reader_failures': 92, 'lenient_reader_silent_nulls': 92}
+held   V5a .3b: 0 failures, 0 silent nulls  ->  {'notes_written_by_canary': 92, 'strict_reader_failures': 0, 'lenient_reader_silent_nulls': 0}
+held   V5b rollback to .2 after .3: refused (notes)  ->  {'allowed': False, 'reasons': ['92 stored memory notes unreadable']}
+held   V5b rollback to .2 after .3b: allowed  ->  {'allowed': True, 'reasons': []}
+held   V5b rollback to support-2026-10-06.1: refused (model retired)  ->  {'allowed': False, 'reasons': ['model example-model-2026-08-01 retired on 2026-12-01']}
+held   V5b rollback to .2 after the index is deleted: refused (index missing)  ->  {'allowed': False, 'reasons': ['index kb-2026-11-20 missing']}
+held   V6 current_by_name: unknown_tool, billing holds 0, approvals ['approved']  ->  {'outcome': 'unknown_tool', 'refunds_billing_holds': 0, 'approvals': ['approved']}
+held   V6 current_mapped: refused, billing holds 0, approvals ['superseded', 'pending']  ->  {'outcome': 'refused: fingerprint differs; new approval requested', 'refunds_billing_holds': 0, 'approvals': ['superseded', 'pending']}
+held   V6 current_mapped_unchecked: executed create_refund, billing holds 1, approvals ['executed']  ->  {'outcome': 'executed create_refund under support-2026-11-30.3', 'refunds_billing_holds': 1, 'approvals': ['executed']}
+held   V6 pinned: executed issue_refund under support-2026-11-24.2, billing holds 1, approvals ['executed']  ->  {'outcome': 'executed issue_refund under support-2026-11-24.2', 'refunds_billing_holds': 1, 'approvals': ['executed']}
+held   V6 current_tools_unchanged: executed issue_refund under support-2026-11-30.4, billing holds 1, approvals ['executed']  ->  {'outcome': 'executed issue_refund under support-2026-11-30.4', 'refunds_billing_holds': 1, 'approvals': ['executed']}
+held   V6f without upgrade: crash on resume  ->  {'resumed': False, 'crash': "KeyError 'deadline_at'"}
+held   V6f with upgrade: resumes, upgrade recorded  ->  {'resumed': True, 'deadline': '2026-12-05', 'upgrades': ['1->2']}
+held   V6g 12 histories flagged, the fixture's 12  ->  {'flagged': 12, 'matches_fixture': True}
+held   V7 example-model-2026-08-01: 2026-12-01, 2 days  ->  {'referenced_by': ['support-2026-10-06.1 (rollback target)'], 'retires': '2026-12-01', 'days_left': 2}
+held   V7 example-model-2026-10-01: 2027-03-01, 92 days  ->  92
+held   V7 example-model-latest: unknown (alias)  ->  unknown: an alias
+held   V7 example-embed-v2: 2027-01-15, 47 days  ->  47
+held   data: every manifest's tool hashes resolve in the definition store  ->  []
+
+81/83 predictions held
+
+written to runs/part-a-20261129T083030Z-dev

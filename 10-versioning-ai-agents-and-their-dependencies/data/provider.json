@@ -1,0 +1,24 @@
+{
+  "_note": "The stand-in provider's alias table and snapshots. Reading rules are in PROTOCOL.md.",
+  "aliases": {
+    "example-model-latest": {
+      "before": "example-model-2026-10-01",
+      "after": "example-model-2026-11-15"
+    }
+  },
+  "alias_move_v2": "2026-11-26T00:00:00Z",
+  "snapshots": {
+    "example-model-2026-08-01": {
+      "purchase_field": "from_description"
+    },
+    "example-model-2026-10-01": {
+      "purchase_field": "from_description"
+    },
+    "example-model-2026-11-15": {
+      "purchase_field": "issued"
+    }
+  },
+  "misread_request_ids": [
+    "v1-g-today"
+  ]
+}

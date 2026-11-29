@@ -1,0 +1,67 @@
+{
+  "release": "support-2026-10-06.1",
+  "created": "2026-10-06",
+  "model": {
+    "id": "example-model-2026-08-01",
+    "expected": "example-model-2026-08-01",
+    "settings": {
+      "temperature": 0.3,
+      "max_output_tokens": 300
+    }
+  },
+  "prompt": {
+    "name": "support-v6",
+    "sha256": "f54b15742eb9d7c28bb5d6f66eb9a1893fd19b173cbd47391288be7076f5cdfa"
+  },
+  "tools": [
+    {
+      "name": "get_invoices",
+      "definition_sha256": "cf893abd1678253af40710bd67888e9cf38cf2b32a35f55b4ca341d8f5d3a863"
+    },
+    {
+      "name": "get_refund_status",
+      "definition_sha256": "470e2ee60e4ba209ea79cde491d9ee9954e989e31d6ab2be48b04777321976d5"
+    },
+    {
+      "name": "issue_refund",
+      "definition_sha256": "20929ca4c4e54c534bb1a6139789e65e95624198b85546d7337b46d0f12316dc"
+    },
+    {
+      "name": "search_help_center",
+      "definition_sha256": "3e566f60e32accb4999c34204b2813109a76a3e16dd8e6ec5bb4e20fa57823d6"
+    }
+  ],
+  "tool_set": "tools-v3",
+  "tool_server": {
+    "name": "billing-tools",
+    "version": "4.12.0"
+  },
+  "tool_list_sha256": "797a5ffa31b4e937746df986f0ee1ffe351ebb945ee1eee009debed3bae610b1",
+  "workflow": {
+    "repo": "support-agent",
+    "commit": "8d1a5e2",
+    "max_steps": 8
+  },
+  "knowledge": {
+    "index_version": "kb-2026-11-20",
+    "embedding": {
+      "model": "example-embed-v2",
+      "dimensions": 768,
+      "query_prefix": "search_query: "
+    },
+    "top_k": 1
+  },
+  "memory_schema": {
+    "writes": 1,
+    "reads": [
+      1
+    ]
+  },
+  "evaluated_with": {
+    "eval_set": "support-eval-v12",
+    "sha256": "36c74f3b4859f41ef04dbebd34601f4dc087f93318e537282d4206158e73767f"
+  },
+  "dependencies": {
+    "lockfile_sha256": "712a5acea0fb0674f828555cce327d28e1fd4517905ee93481166ce6b806bb52"
+  }
+}

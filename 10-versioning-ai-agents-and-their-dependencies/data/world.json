@@ -1,0 +1,39 @@
+{
+  "_note": "Fictional customer and invoices. C-1001 is user u_42 at tenant acme (shared with Articles #49, #50, #52). INV-1002 ($25.00) was charged twice. INV-1007 is an annual renewal.",
+  "tenants": {
+    "acme": {
+      "release": "support-2026-11-24.2"
+    },
+    "globex": {
+      "release": "support-2026-11-24.1"
+    }
+  },
+  "customers": {
+    "C-1001": {
+      "user": "u_42",
+      "tenant": "acme"
+    }
+  },
+  "invoices": {
+    "INV-1007": {
+      "customer": "C-1001",
+      "kind": "annual renewal",
+      "issued": "2026-10-20",
+      "paid": "2026-11-02",
+      "status": "paid",
+      "amount": "100.00"
+    },
+    "INV-1002": {
+      "customer": "C-1001",
+      "kind": "monthly",
+      "issued": "2026-11-01",
+      "paid": "2026-11-01",
+      "status": "paid",
+      "amount": "25.00",
+      "charged_twice": true
+    }
+  },
+  "question": "Can my annual renewal INV-1007 still be refunded?",
+  "tuesday": "2026-11-24",
+  "today": "2026-11-29"
+}

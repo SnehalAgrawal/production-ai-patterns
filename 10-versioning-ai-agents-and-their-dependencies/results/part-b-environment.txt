@@ -1,0 +1,4 @@
+Part B environment, as printed by the shell command that launched part_b.sh, just before it (pmset -g batt; uptime), 2026-11-29 14:01 local time (08:31 UTC):
+Now drawing from 'Battery Power'
+ -InternalBattery-0 (id=34734179)	95%; discharging; 13:22 remaining present: true
+14:01  up 4 days,  9:59, 8 users, load averages: 1.67 1.91 1.89
